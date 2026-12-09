@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F6F3EC">
-<title>静态发布测试 · 拾光笔记</title>
-<meta property="og:title" content="静态发布测试">
+<title>加密内容 · 拾光笔记</title>
+<meta property="og:title" content="加密内容">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="拾光笔记">
 <script>(function(){try{var d=localStorage.getItem('reader.dark')==='1';if(d)document.documentElement.setAttribute('data-theme','dark')}catch(e){}})();</script>
@@ -90,16 +90,57 @@ a{color:var(--accent)}
     <button class="btn" id="copy-link" type="button">复制链接</button>
   </div>
 </header>
-<main class="reader-main"><div class="reader-layout"><article class="reader-article">
-        
-        <h1 class="reader-title">静态发布测试</h1>
-        <div class="reader-meta">2026-12-10 · 拾光笔记</div>
-        
-        <div class="reader-content"><h2 id="section-1">静态发布测试 · 第一节</h2><p>这段文字和图片都来自 GitHub Pages 的静态文件，读者端不会请求 Cloudflare。</p><p><img src="/note/media/9230dbc3-4bd4-4dab-bd22-9ade4b03ca8d.jpg" loading="lazy"></p><h2 id="section-2">第二节</h2><p>结束。</p></div>
-        <footer class="reader-foot">
-          
-        </footer>
-      </article><aside class="reader-toc" aria-label="目录"><div class="reader-toc-title">目录</div><a class="reader-toc-item level-2" href="#section-1">静态发布测试 · 第一节</a><a class="reader-toc-item level-2" href="#section-2">第二节</a></aside></div></main>
+<main class="reader-main"><div class="reader-lock" id="lock">
+        <h1>这篇内容需要密码</h1>
+        <p>输入作者提供的查看密码。</p>
+        <form id="lock-form"><input type="password" placeholder="查看密码" autocomplete="current-password" required><button class="btn" type="submit">查看</button></form>
+        <div class="form-error" id="lock-error"></div>
+      </div>
+      <div id="article" hidden>
+        <h1 class="reader-title" id="doc-title"></h1>
+        <div class="reader-meta" id="doc-meta"></div>
+        <div class="reader-content" id="doc-content"></div>
+      </div>
+      <script type="application/json" id="share-enc">2.TN0BIx9hWGHe32JcVvo5NV3rDrMlEAgK3OwGR7neeNCkfXyde_swVia1ctbFLy7S6g9_VQ6E0qiQraYdhQEOK5tiiJ4A0DP-AWga1kagsCQF8BIGD1AotcE-5_OtDs3JfssYtCQZ3KMJMooLN4OAijH2PpVgk28eZH7atchzdpQajZVuv3t8cjQvm8qSwxGpef0-ZkqOs4QvGrmAZ9Egizj6YKUSf8mjZiAu5vbtVKk9-ztzkmbuF1IszyIEu9XwFfBDWxsVCENd5klqAIMN9Hldt1RJsZVLq0-qWNAi0X9ZQaxpfherjTGWXPSo7Wi2L2EGob07ut0tSYv0kCJqX3YEqXvILMUzXPB6-biox9cNnm8-Rzp6kZTI3gqi82-xIqhOPShPz4bJ5Whg7dt5PHBy2bjMoPPI7k_MVhyMBYLuyEXkpxffD1dyQQ</script>
+      <script>(function(){
+  var form=document.getElementById('lock-form');
+  if(!form)return;
+  var enc=document.getElementById('share-enc').textContent.trim();
+  function b64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var bin=atob(s);var out=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out}
+  async function unlock(pw){
+    var all=b64u(enc.slice(2));
+    var salt=all.subarray(0,16),iv=all.subarray(16,28),ct=all.subarray(28);
+    var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+    var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+    var plain;
+    try{plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:iv},key,ct))}catch(e){throw new Error('密码错误')}
+    if(plain.length&&plain[0]!==123&&typeof DecompressionStream!=='undefined'){
+      var ds=new DecompressionStream('deflate-raw');
+      var w=ds.writable.getWriter();w.write(plain);w.close();
+      plain=new Uint8Array(await new Response(ds.readable).arrayBuffer());
+    }
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+  form.addEventListener('submit',async function(ev){
+    ev.preventDefault();
+    var err=document.getElementById('lock-error');
+    var btn=form.querySelector('button');
+    err.textContent='';btn.disabled=true;btn.textContent='验证中…';
+    try{
+      var payload=await unlock(form.querySelector('input').value);
+      document.getElementById('lock').hidden=true;
+      document.getElementById('article').hidden=false;
+      document.getElementById('doc-title').textContent=payload.title||'无标题';
+      document.getElementById('doc-meta').textContent=new Date(payload.ts||Date.now()).toLocaleDateString('zh-CN')+' · 拾光笔记';
+      document.getElementById('doc-content').innerHTML=payload.html||'<p></p>';
+      document.title=(payload.title||'无标题')+' · 拾光笔记';
+    }catch(e){
+      err.textContent=e&&e.message?e.message:'密码错误';
+      btn.disabled=false;btn.textContent='查看';
+    }
+  });
+})();</script>
+    </main>
 <script>(function(){
   var btn=document.getElementById('theme-toggle');
   function current(){return document.documentElement.getAttribute('data-theme')==='dark'}
