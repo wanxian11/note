@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>正在打开拾光笔记…</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #f6f3ec; color: #211f1b; }
+      body { display: flex; align-items: center; justify-content: center; font: 15px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+      p { opacity: .55; }
+    </style>
+    <script>
+      (function () {
+        var path = location.pathname.replace(/coloros(\/index\.html)?\/?$/, '');
+        location.replace(path + location.search + location.hash);
+      })();
+    </script>
+  </head>
+  <body>
+    <p>正在打开拾光笔记…</p>
+  </body>
+</html>

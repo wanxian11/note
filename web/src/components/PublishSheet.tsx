@@ -1,0 +1,166 @@
+import { useEffect, useState } from 'react';
+import * as Dialog from '@radix-ui/react-dialog';
+import { X } from 'lucide-react';
+import { db } from '../lib/db';
+import { publishNote, shareUrl, unpublishNote } from '../lib/share';
+import type { Collection, Note, Share } from '../types';
+import { SharePanel } from './SharePanel';
+import { useToast } from './Toast';
+
+interface PublishSheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  note: Note | null;
+  collections: Collection[];
+}
+
+export function PublishSheet({ open, onOpenChange, note, collections }: PublishSheetProps) {
+  const toast = useToast();
+  const [password, setPassword] = useState('');
+  const [collectionId, setCollectionId] = useState('');
+  const [summary, setSummary] = useState('');
+  const [share, setShare] = useState<Share | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!open || !note) return;
+    setPassword(note.password || '');
+    setCollectionId(note.collectionId || '');
+    setSummary(note.summary || '');
+    setError('');
+    let cancelled = false;
+    if (note.shareId) {
+      void db.shares.get(note.shareId).then((row) => {
+        if (!cancelled) setShare(row || null);
+      });
+    } else {
+      setShare(null);
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [open, note?.id]);
+
+  const handlePublish = async () => {
+    if (!note) return;
+    setBusy(true);
+    setError('');
+    try {
+      const latest = (await db.notes.get(note.id)) || note;
+      const result = await publishNote(latest, {
+        password,
+        collectionId: collectionId || null,
+        summary,
+      });
+      setShare(result);
+      toast(note.status === 'published' ? '已更新发布' : '已发布，链接已生成');
+    } catch (err) {
+      setError((err as Error).message || '发布失败');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleUnpublish = async () => {
+    if (!note) return;
+    setBusy(true);
+    setError('');
+    try {
+      await unpublishNote(note);
+      if (share) setShare({ ...share, published: false });
+      toast('已取消发布，链接会显示“已取消发布”');
+    } catch (err) {
+      setError((err as Error).message || '取消失败');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const url = share ? shareUrl(share.id) : '';
+
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="sheet-mask" />
+        <Dialog.Content className="sheet publish-sheet" aria-describedby={undefined}>
+          <div className="sheet-head">
+            <Dialog.Title className="sheet-title">发布笔记</Dialog.Title>
+            <Dialog.Close asChild>
+              <button type="button" className="icon-btn" aria-label="关闭">
+                <X size={18} />
+              </button>
+            </Dialog.Close>
+          </div>
+
+          {!note ? (
+            <p className="sheet-empty">先选择一条笔记。</p>
+          ) : (
+            <>
+              <div className="publish-note-name">{note.title || '无标题'}</div>
+
+              <label className="field">
+                <span>文集</span>
+                <select value={collectionId} onChange={(event) => setCollectionId(event.target.value)}>
+                  <option value="">不归入文集</option>
+                  {collections.map((collection) => (
+                    <option key={collection.id} value={collection.id}>
+                      {collection.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="field">
+                <span>摘要</span>
+                <textarea
+                  value={summary}
+                  rows={2}
+                  placeholder="给读者看的一句话简介（可留空）"
+                  onChange={(event) => setSummary(event.target.value)}
+                />
+              </label>
+
+              <label className="field">
+                <span>查看密码</span>
+                <input
+                  type="password"
+                  value={password}
+                  placeholder="留空 = 不加密"
+                  autoComplete="new-password"
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              </label>
+
+              {error && <div className="form-error">{error}</div>}
+
+              <div className="sheet-actions">
+                <button type="button" className="btn primary" disabled={busy || !!note.deletedAt} onClick={handlePublish}>
+                  {busy ? '处理中…' : note.status === 'published' ? '更新发布' : '发布'}
+                </button>
+                {note.status === 'published' && (
+                  <button type="button" className="btn ghost" disabled={busy} onClick={handleUnpublish}>
+                    取消发布
+                  </button>
+                )}
+                <button type="button" className="btn ghost" onClick={() => onOpenChange(false)}>
+                  关闭
+                </button>
+              </div>
+
+              {share && (
+                <div className="published-box">
+                  <div className="published-head">
+                    <span className={`status-dot ${share.published ? 'published' : 'draft'}`} />
+                    {share.published ? '链接已生成，改完再点一次「更新发布」即可' : '当前链接已取消发布'}
+                  </div>
+                  {share.published && <SharePanel url={url} title={note.title || '拾光笔记'} />}
+                </div>
+              )}
+            </>
+          )}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}

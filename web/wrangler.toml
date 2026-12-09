@@ -1,0 +1,19 @@
+name = "shiguang-note"
+main = "worker/src/index.ts"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[assets]
+directory = "./dist-cf"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "shiguang"
+database_id = "78d4afe0-c070-466e-be9f-8a78a90a67a3"
+migrations_dir = "./migrations"
+
+[[kv_namespaces]]
+binding = "IMAGES"
+id = "8a67f5fe43c549519db03fbfea19b4f6"

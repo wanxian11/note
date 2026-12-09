@@ -1,0 +1,317 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { EditorContent, useEditor, type Editor } from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit';
+import Underline from '@tiptap/extension-underline';
+import Link from '@tiptap/extension-link';
+import Table from '@tiptap/extension-table';
+import TableRow from '@tiptap/extension-table-row';
+import TableHeader from '@tiptap/extension-table-header';
+import TableCell from '@tiptap/extension-table-cell';
+import TaskList from '@tiptap/extension-task-list';
+import TaskItem from '@tiptap/extension-task-item';
+import Placeholder from '@tiptap/extension-placeholder';
+import TextAlign from '@tiptap/extension-text-align';
+import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
+import { createLowlight } from 'lowlight';
+import javascript from 'highlight.js/lib/languages/javascript';
+import typescript from 'highlight.js/lib/languages/typescript';
+import bash from 'highlight.js/lib/languages/bash';
+import json from 'highlight.js/lib/languages/json';
+import python from 'highlight.js/lib/languages/python';
+import xml from 'highlight.js/lib/languages/xml';
+import css from 'highlight.js/lib/languages/css';
+import markdown from 'highlight.js/lib/languages/markdown';
+import { ArrowLeft, RotateCcw, Send, Trash2, X } from 'lucide-react';
+import type { Folder, Note } from '../types';
+import { api } from '../lib/api';
+import { compressImage, dataUrlToBlob } from '../lib/images';
+import { ResizableImage } from './ResizableImage';
+import { Toolbar } from './Toolbar';
+
+const lowlight = createLowlight({ javascript, typescript, bash, json, python, xml, css, markdown });
+
+const extensions = [
+  StarterKit.configure({
+    heading: { levels: [1, 2, 3] },
+    codeBlock: false,
+  }),
+  Underline,
+  Link.configure({
+    openOnClick: false,
+    autolink: true,
+    HTMLAttributes: { rel: 'noopener noreferrer', target: '_blank' },
+  }),
+  ResizableImage.configure({ inline: false, allowBase64: true }),
+  Table.configure({ resizable: true }),
+  TableRow,
+  TableHeader,
+  TableCell,
+  TaskList,
+  TaskItem.configure({ nested: true }),
+  Placeholder.configure({ placeholder: '开始输入…' }),
+  TextAlign.configure({ types: ['heading', 'paragraph'] }),
+  CodeBlockLowlight.configure({ lowlight }),
+];
+
+interface NoteEditorProps {
+  note: Note;
+  folders: Folder[];
+  showBack: boolean;
+  onBack: () => void;
+  onSave: (id: string, patch: Partial<Note>) => Promise<void>;
+  onTrash: (id: string) => void;
+  onRestore: (id: string) => void;
+  onPurge: (id: string) => void;
+  onPublish: () => void;
+}
+
+function TagInput({ tags, onChange }: { tags: string[]; onChange: (tags: string[]) => void }) {
+  const [value, setValue] = useState('');
+
+  const add = () => {
+    const tag = value.trim().replace(/^#/, '');
+    if (!tag) return;
+    if (!tags.includes(tag)) onChange([...tags, tag]);
+    setValue('');
+  };
+
+  return (
+    <div className="tag-input">
+      {tags.map((tag) => (
+        <span className="tag-chip" key={tag}>
+          #{tag}
+          <button type="button" title="移除标签" onClick={() => onChange(tags.filter((t) => t !== tag))}>
+            <X size={11} />
+          </button>
+        </span>
+      ))}
+      <input
+        value={value}
+        placeholder="加标签"
+        aria-label="添加标签"
+        onChange={(event) => setValue(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ',') {
+            event.preventDefault();
+            add();
+          }
+        }}
+        onBlur={add}
+      />
+    </div>
+  );
+}
+
+export function NoteEditor({
+  note,
+  folders,
+  showBack,
+  onBack,
+  onSave,
+  onTrash,
+  onRestore,
+  onPurge,
+  onPublish,
+}: NoteEditorProps) {
+  const [title, setTitle] = useState(note.title);
+  const [charCount, setCharCount] = useState(note.text.length);
+
+  const noteIdRef = useRef(note.id);
+  const titleRef = useRef(note.title);
+  const saveRef = useRef(onSave);
+  saveRef.current = onSave;
+  const editorRef = useRef<Editor | null>(null);
+
+  const pendingRef = useRef<{ id: string; title: string; html: string; text: string } | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  const flush = useCallback(async () => {
+    if (timerRef.current) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    const pending = pendingRef.current;
+    pendingRef.current = null;
+    if (pending) {
+      await saveRef.current(pending.id, {
+        title: pending.title,
+        html: pending.html,
+        text: pending.text,
+      });
+    }
+  }, []);
+
+  const schedule = useCallback(
+    (html: string, text: string, titleValue: string) => {
+      pendingRef.current = { id: noteIdRef.current, title: titleValue, html, text };
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => {
+        void flush();
+      }, 500);
+    },
+    [flush],
+  );
+
+  const editor = useEditor({
+    extensions,
+    content: '',
+    editorProps: {
+      attributes: {
+        class: 'paper-content',
+        spellcheck: 'false',
+        role: 'textbox',
+        'aria-multiline': 'true',
+        'aria-label': '便签正文',
+      },
+      handlePaste: (view, event) => {
+        const files = Array.from(event.clipboardData?.files || []).filter((file) => file.type.startsWith('image/'));
+        if (!files.length) return false;
+        event.preventDefault();
+        void (async () => {
+          for (const file of files) {
+            const dataUrl = await compressImage(file);
+            let src = dataUrl;
+            if (api.remote) {
+              try {
+                src = (await api.uploadImage(dataUrlToBlob(dataUrl), file.name)).url;
+              } catch {
+                // keep the local data URL when the upload fails
+              }
+            }
+            editorRef.current?.chain().focus().setImage({ src }).run();
+          }
+        })();
+        return true;
+      },
+    },
+    onUpdate: ({ editor: current }) => {
+      setCharCount(current.getText().length);
+      schedule(current.getHTML(), current.getText(), titleRef.current);
+    },
+  });
+  editorRef.current = editor;
+
+  useEffect(() => {
+    if (!editor) return;
+    let cancelled = false;
+    void flush().then(() => {
+      if (cancelled) return;
+      noteIdRef.current = note.id;
+      titleRef.current = note.title;
+      setTitle(note.title);
+      setCharCount(note.text.length);
+      editor.commands.setContent(note.html || '<p></p>', false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [editor, note.id, flush]);
+
+  useEffect(() => {
+    return () => {
+      void flush();
+    };
+  }, [flush]);
+
+  const handleTitle = (value: string) => {
+    setTitle(value);
+    titleRef.current = value;
+    if (editor) schedule(editor.getHTML(), editor.getText(), value);
+  };
+
+  const handlePublish = async () => {
+    await flush();
+    onPublish();
+  };
+
+  const handleTrash = async () => {
+    await flush();
+    onTrash(note.id);
+  };
+
+  const folderOptions: { id: string; name: string; child: boolean }[] = [];
+  folders
+    .filter((folder) => !folder.parentId)
+    .sort((a, b) => a.order - b.order)
+    .forEach((root) => {
+      folderOptions.push({ id: root.id, name: root.name, child: false });
+      folders
+        .filter((folder) => folder.parentId === root.id)
+        .sort((a, b) => a.order - b.order)
+        .forEach((child) => folderOptions.push({ id: child.id, name: child.name, child: true }));
+    });
+
+  return (
+    <section className="editor-pane">
+      <header className="editor-head">
+        <div className="editor-head-left">
+          {showBack && (
+            <button type="button" className="icon-btn back-btn" onClick={onBack} title="返回列表" aria-label="返回列表">
+              <ArrowLeft size={19} />
+            </button>
+          )}
+          <span className={`status-dot ${note.deletedAt ? 'trash' : note.status}`} />
+          <span className="editor-state">
+            {note.deletedAt ? '回收站' : note.status === 'published' ? '已发布' : '草稿'}
+          </span>
+          <span className="dot-sep">·</span>
+          <span className="editor-count">{charCount} 字</span>
+        </div>
+        <div className="editor-head-actions">
+          {note.deletedAt ? (
+            <>
+              <button type="button" className="btn ghost" onClick={() => onRestore(note.id)}>
+                <RotateCcw size={15} /> <span className="btn-label">恢复</span>
+              </button>
+              <button type="button" className="btn danger" onClick={() => onPurge(note.id)}>
+                彻底删除
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="btn ghost" onClick={handleTrash} title="移入回收站">
+                <Trash2 size={15} /> <span className="btn-label">移除</span>
+              </button>
+              <button type="button" className="btn primary" onClick={handlePublish}>
+                <Send size={15} /> <span className="btn-label">{note.status === 'published' ? '更新发布' : '发布'}</span>
+              </button>
+            </>
+          )}
+        </div>
+      </header>
+
+      <Toolbar editor={editor} />
+
+      <div className="editor-scroll">
+        <div className="paper">
+          <input
+            className="paper-title"
+            value={title}
+            placeholder="标题"
+            aria-label="便签标题"
+            onChange={(event) => handleTitle(event.target.value)}
+          />
+          <div className="paper-meta">
+            <select
+              className="folder-select"
+              value={note.folderId || ''}
+              aria-label="选择文件夹"
+              onChange={(event) => void onSave(note.id, { folderId: event.target.value || null })}
+            >
+              <option value="">未分类</option>
+              {folderOptions.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.child ? '　└ ' : ''}
+                  {option.name}
+                </option>
+              ))}
+            </select>
+            <TagInput tags={note.tags} onChange={(tags) => void onSave(note.id, { tags })} />
+          </div>
+          <EditorContent editor={editor} />
+          <div className="paper-bottom-space" />
+        </div>
+      </div>
+    </section>
+  );
+}

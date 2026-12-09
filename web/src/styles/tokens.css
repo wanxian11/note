@@ -1,0 +1,46 @@
+:root {
+  color-scheme: light;
+  --bg: #f1eee6;
+  --paper: #fbf9f4;
+  --paper-2: #f6f3ec;
+  --ink: #211f1b;
+  --ink-2: #3b3731;
+  --muted: #6f685d;
+  --faint: #716a5d;
+  --line: #e6dfd2;
+  --line-2: #d8cfbd;
+  --accent: #b2573a;
+  --accent-ink: #fff8f3;
+  --accent-soft: #f4e3da;
+  --green: #3f6b4f;
+  --green-soft: #e8f0e9;
+  --danger: #a5483d;
+  --shadow: 0 24px 60px rgba(63, 52, 36, 0.1);
+  --shadow-soft: 0 10px 30px rgba(63, 52, 36, 0.06);
+  --radius: 14px;
+  --radius-sm: 9px;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+  --mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141311;
+  --paper: #1c1a17;
+  --paper-2: #171512;
+  --ink: #ece6da;
+  --ink-2: #d8d0c2;
+  --muted: #b0a696;
+  --faint: #8f8779;
+  --line: #2e2a24;
+  --line-2: #3a352d;
+  --accent: #d98a6c;
+  --accent-ink: #1a1512;
+  --accent-soft: #33231d;
+  --green: #8fbf9f;
+  --green-soft: #1e2a22;
+  --danger: #e09083;
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+  --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.3);
+}

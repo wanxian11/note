@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-cf/
+dist-pages/
+.vite/
+.wrangler/
+worker/.wrangler/
+.dev.vars
+*.local
+.DS_Store
