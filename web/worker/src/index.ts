@@ -409,7 +409,7 @@ app.post('/api/images', async (c) => {
   const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
   const key = `${crypto.randomUUID()}.${ext}`;
   await c.env.IMAGES.put(key, await file.arrayBuffer(), { metadata: { contentType: file.type } });
-  return c.json({ url: `/images/${key}` });
+  return c.json({ url: `${new URL(c.req.url).origin}/images/${key}` });
 });
 
 app.delete('/api/notes/:id', async (c) => {

@@ -1,4 +1,5 @@
 import DOMPurify from 'dompurify';
+import { resolveAssetUrl } from './api';
 
 let hooked = false;
 
@@ -50,6 +51,10 @@ export function prepareReaderHtml(html: string): { html: string; toc: TocItem[] 
   const clean = sanitize(html);
   if (typeof DOMParser === 'undefined') return { html: clean, toc: [] };
   const doc = new DOMParser().parseFromString(`<body>${clean}</body>`, 'text/html');
+  doc.body.querySelectorAll('img').forEach((img) => {
+    const src = img.getAttribute('src');
+    if (src) img.setAttribute('src', resolveAssetUrl(src));
+  });
   const headings = Array.from(doc.body.querySelectorAll('h1,h2,h3')) as HTMLElement[];
   const toc: TocItem[] = [];
   headings.forEach((heading, index) => {

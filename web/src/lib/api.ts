@@ -4,6 +4,26 @@ export const REMOTE = import.meta.env.VITE_REMOTE === '1';
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) || '/api';
 const TOKEN_KEY = 'sg.token';
 
+export const API_ORIGIN = (() => {
+  try {
+    return API_BASE.startsWith('http') ? new URL(API_BASE).origin : '';
+  } catch {
+    return '';
+  }
+})();
+
+export function resolveAssetUrl(url: string): string {
+  if (!API_ORIGIN || !url.startsWith('/images/')) return url;
+  return `${API_ORIGIN}${url}`;
+}
+
+export function resolveAssetHtml(html: string): string {
+  if (!API_ORIGIN || !html) return html;
+  return html.replace(/(<img\b[^>]*?\bsrc=")(\/images\/[^"]*)(")/gi, (_match, head: string, src: string, tail: string) => {
+    return `${head}${API_ORIGIN}${src}${tail}`;
+  });
+}
+
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {

@@ -23,7 +23,7 @@ import css from 'highlight.js/lib/languages/css';
 import markdown from 'highlight.js/lib/languages/markdown';
 import { ArrowLeft, RotateCcw, Send, Trash2, X } from 'lucide-react';
 import type { Folder, Note } from '../types';
-import { api } from '../lib/api';
+import { api, resolveAssetHtml } from '../lib/api';
 import { compressImage, dataUrlToBlob } from '../lib/images';
 import { ResizableImage } from './ResizableImage';
 import { Toolbar } from './Toolbar';
@@ -200,7 +200,7 @@ export function NoteEditor({
       titleRef.current = note.title;
       setTitle(note.title);
       setCharCount(note.text.length);
-      editor.commands.setContent(note.html || '<p></p>', false);
+      editor.commands.setContent(resolveAssetHtml(note.html) || '<p></p>', false);
     });
     return () => {
       cancelled = true;
