@@ -402,8 +402,27 @@ ${body}
   await writeFile(`p/${share.id}/index.html`, html, `publish: ${title} (${share.id})`);
 }
 
+function renderRevokedPage(): string {
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F3EC">
+<title>已取消发布 · 拾光笔记</title>
+<script>${themeScript()}</script>
+<style>${READER_CSS}</style>
+</head>
+<body>
+<header class="reader-top"><a class="reader-brand" href="${BASE}">拾光笔记</a><div class="reader-actions"><button class="icon-btn" id="theme-toggle" type="button" aria-label="切换深色">☾</button></div></header>
+<main class="reader-main"><div class="reader-message"><h1>这篇内容已取消发布</h1><p>作者暂时关闭了这条链接，请稍后再试。</p></div></main>
+<script>${chromeScript()}</script>
+</body>
+</html>`;
+}
+
 export async function deleteStaticShare(id: string): Promise<void> {
-  await deleteFile(`p/${id}/index.html`, `unpublish: ${id}`);
+  await writeFile(`p/${id}/index.html`, renderRevokedPage(), `unpublish: ${id}`);
 }
 
 export async function publishStaticCollection(collectionId: string | null | undefined): Promise<void> {
