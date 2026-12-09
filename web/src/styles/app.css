@@ -1311,6 +1311,13 @@ a {
   color: var(--muted);
 }
 
+.field-hint {
+  margin: -6px 0 14px;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--faint);
+}
+
 .field input,
 .field select,
 .field textarea {

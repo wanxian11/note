@@ -3,6 +3,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { db } from '../lib/db';
 import { publishNote, shareUrl, unpublishNote } from '../lib/share';
+import { getGhToken, setGhToken } from '../lib/staticShare';
 import type { Collection, Note, Share } from '../types';
 import { SharePanel } from './SharePanel';
 import { useToast } from './Toast';
@@ -22,6 +23,7 @@ export function PublishSheet({ open, onOpenChange, note, collections }: PublishS
   const [share, setShare] = useState<Share | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [token, setToken] = useState(() => getGhToken());
 
   useEffect(() => {
     if (!open || !note) return;
@@ -47,6 +49,7 @@ export function PublishSheet({ open, onOpenChange, note, collections }: PublishS
     setBusy(true);
     setError('');
     try {
+      if (token.trim() !== getGhToken()) setGhToken(token.trim());
       const latest = (await db.notes.get(note.id)) || note;
       const result = await publishNote(latest, {
         password,
@@ -54,7 +57,11 @@ export function PublishSheet({ open, onOpenChange, note, collections }: PublishS
         summary,
       });
       setShare(result);
-      toast(note.status === 'published' ? '已更新发布' : '已发布，链接已生成');
+      if (result.staticError) {
+        toast('已保存到云端，但静态页没写成功');
+      } else {
+        toast(note.status === 'published' ? '已更新发布，静态页约 1 分钟生效' : '已发布，静态页约 1 分钟生效');
+      }
     } catch (err) {
       setError((err as Error).message || '发布失败');
     } finally {
@@ -132,7 +139,26 @@ export function PublishSheet({ open, onOpenChange, note, collections }: PublishS
                 />
               </label>
 
+              <label className="field">
+                <span>GitHub Token（静态页通道）</span>
+                <input
+                  type="password"
+                  value={token}
+                  placeholder="ghp_…（只保存在本机）"
+                  autoComplete="off"
+                  onChange={(event) => setToken(event.target.value)}
+                />
+              </label>
+              <p className="field-hint">
+                发布时会把文章写成 GitHub Pages 上的静态页，读者不经过 Cloudflare，国内也能打开。Token 只存在这台设备的浏览器里，需要本仓库的 contents 写权限。
+              </p>
+
               {error && <div className="form-error">{error}</div>}
+              {share?.staticError && (
+                <div className="form-error">
+                  静态页生成失败：{share.staticError}。读者可能打不开，补好 Token 后点「更新发布」重试。
+                </div>
+              )}
 
               <div className="sheet-actions">
                 <button type="button" className="btn primary" disabled={busy || !!note.deletedAt} onClick={handlePublish}>

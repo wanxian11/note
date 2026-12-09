@@ -3,6 +3,13 @@ import { decode, decodeEncrypted, encode, encodeEncrypted } from './codec';
 import { newShareId } from './id';
 import { updateNote } from './repo';
 import { api, ApiError } from './api';
+import {
+  deleteStaticShare,
+  getGhToken,
+  publishStaticCollection,
+  publishStaticShare,
+  rewriteImagesForStatic,
+} from './staticShare';
 import type { LegacyEnc, Note, Share, SharePayload } from '../types';
 
 const GH_REPO = 'wanxian11/note';
@@ -10,13 +17,13 @@ const GH_BRANCH = 'main';
 
 export function shareUrl(id: string): string {
   const base = import.meta.env.BASE_URL || '/';
-  const path = `${base}p/${id}`.replace(/\/{2,}/g, '/');
+  const path = `${base}p/${id}/`.replace(/\/{2,}/g, '/');
   return `${location.origin}${path}`;
 }
 
 export function collectionUrl(id: string): string {
   const base = import.meta.env.BASE_URL || '/';
-  const path = `${base}c/${id}`.replace(/\/{2,}/g, '/');
+  const path = `${base}c/${id}/`.replace(/\/{2,}/g, '/');
   return `${location.origin}${path}`;
 }
 
@@ -41,13 +48,21 @@ export async function publishNote(note: Note, options: PublishOptions = {}): Pro
   const id = note.shareId || newShareId();
   const password = (options.password || '').trim();
   const payload = payloadOf(note);
-  const encoded = password ? await encodeEncrypted(payload, password) : await encode(payload);
+  let prepared = payload;
+  if (getGhToken()) {
+    try {
+      prepared = { ...payload, html: await rewriteImagesForStatic(payload.html) };
+    } catch {
+      prepared = payload;
+    }
+  }
+  const encoded = password ? await encodeEncrypted(prepared, password) : await encode(prepared);
   const now = Date.now();
   const share: Share = {
     id,
     noteId: note.id,
     title: password ? '加密内容' : payload.title,
-    html: password ? '' : payload.html,
+    html: password ? '' : prepared.html,
     encoded,
     encrypted: !!password,
     collectionId: options.collectionId ?? note.collectionId ?? null,
@@ -70,15 +85,34 @@ export async function publishNote(note: Note, options: PublishOptions = {}): Pro
     publishedAt: note.publishedAt ?? now,
     password: password || null,
   });
+
+  try {
+    await publishStaticShare({ share, payload: prepared, password });
+    await publishStaticCollection(share.collectionId);
+    if (existing?.collectionId && existing.collectionId !== share.collectionId) {
+      await publishStaticCollection(existing.collectionId);
+    }
+  } catch (error) {
+    share.staticError = (error as Error).message || '静态页生成失败';
+  }
+
   return share;
 }
 
 export async function unpublishNote(note: Note): Promise<void> {
+  const existing = note.shareId ? await db.shares.get(note.shareId) : undefined;
   if (note.shareId) {
     if (api.remote) await api.unpublishShare(note.shareId);
-    const share = await db.shares.get(note.shareId);
-    if (share) {
-      await db.shares.put({ ...share, published: false, updatedAt: Date.now(), version: share.version + 1 });
+    if (existing) {
+      await db.shares.put({ ...existing, published: false, updatedAt: Date.now(), version: existing.version + 1 });
+    }
+    if (getGhToken()) {
+      try {
+        await deleteStaticShare(note.shareId);
+        await publishStaticCollection(existing?.collectionId ?? note.collectionId);
+      } catch {
+        // static cleanup is best effort
+      }
     }
   }
   await updateNote(note.id, { status: 'draft' });

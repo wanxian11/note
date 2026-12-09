@@ -62,6 +62,7 @@ export interface Share {
   updatedAt: number;
   version: number;
   legacy?: boolean;
+  staticError?: string;
 }
 
 export interface OutboxItem {

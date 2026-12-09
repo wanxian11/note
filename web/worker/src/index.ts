@@ -33,6 +33,13 @@ app.use('/api/*', async (c, next) => {
   await next();
 });
 
+app.use('/images/*', async (c, next) => {
+  const origin = c.req.header('origin') || '';
+  if (ALLOWED_ORIGINS.has(origin)) c.header('Access-Control-Allow-Origin', origin);
+  c.header('Vary', 'Origin');
+  await next();
+});
+
 function b64url(bytes: Uint8Array): string {
   let bin = '';
   bytes.forEach((b) => {

@@ -64,17 +64,28 @@ export function clearToken(): void {
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 8000): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !(init.body instanceof FormData)) headers.set('content-type', 'application/json');
   const token = getToken();
   if (token) headers.set('authorization', `Bearer ${token}`);
-  const response = await fetch(`${API_BASE}${path}`, { credentials: 'same-origin', ...init, headers });
-  const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!response.ok) {
-    throw new ApiError(response.status, String(data.error || `HTTP ${response.status}`));
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(`${API_BASE}${path}`, {
+      credentials: 'same-origin',
+      ...init,
+      headers,
+      signal: controller.signal,
+    });
+    const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!response.ok) {
+      throw new ApiError(response.status, String(data.error || `HTTP ${response.status}`));
+    }
+    return data as T;
+  } finally {
+    clearTimeout(timer);
   }
-  return data as T;
 }
 
 export type PublicShare = Share | { id: string; published: false };
@@ -108,9 +119,9 @@ export const api = {
   unpublishShare: (id: string) => request<{ ok: true }>(`/shares/${id}/unpublish`, { method: 'POST' }),
   deleteFolder: (id: string) => request<{ ok: true }>(`/folders/${id}`, { method: 'DELETE' }),
   deleteNote: (id: string) => request<{ ok: true }>(`/notes/${id}`, { method: 'DELETE' }),
-  getPublicShare: (id: string) => request<PublicShare>(`/public/shares/${id}`),
+  getPublicShare: (id: string) => request<PublicShare>(`/public/shares/${id}`, {}, 4000),
   getPublicCollection: (id: string) =>
-    request<{ collection: Collection; shares: Share[] }>(`/public/collections/${id}`),
+    request<{ collection: Collection; shares: Share[] }>(`/public/collections/${id}`, {}, 4000),
   uploadImage: async (file: Blob, filename: string): Promise<{ url: string }> => {
     const form = new FormData();
     form.append('file', file, filename);
