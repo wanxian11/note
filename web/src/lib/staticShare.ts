@@ -77,30 +77,40 @@ async function readFile(path: string): Promise<{ sha: string } | null> {
 }
 
 async function writeFile(path: string, text: string, message: string): Promise<void> {
-  const existing = await readFile(path);
-  const res = await ghFetch(`/repos/${GH_REPO}/contents/${encodeURI(path)}`, {
-    method: 'PUT',
-    body: JSON.stringify({
-      message,
-      content: textToBase64(text),
-      branch: GH_BRANCH,
-      ...(existing ? { sha: existing.sha } : {}),
-    }),
-  });
-  if (!res.ok) {
-    const detail = (await res.text()).slice(0, 160);
-    throw new Error(`GitHub 写入失败（${res.status}）${detail ? `：${detail}` : ''}`);
+  const content = textToBase64(text);
+  let lastError = '';
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const existing = await readFile(path);
+    const res = await ghFetch(`/repos/${GH_REPO}/contents/${encodeURI(path)}`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        message,
+        content,
+        branch: GH_BRANCH,
+        ...(existing ? { sha: existing.sha } : {}),
+      }),
+    });
+    if (res.ok) return;
+    lastError = `GitHub 写入失败（${res.status}）${(await res.text()).slice(0, 120)}`;
+    if (res.status !== 409) break;
+    await new Promise((resolve) => setTimeout(resolve, 900));
   }
+  throw new Error(lastError);
 }
 
 async function deleteFile(path: string, message: string): Promise<void> {
-  const existing = await readFile(path);
-  if (!existing) return;
-  const res = await ghFetch(`/repos/${GH_REPO}/contents/${encodeURI(path)}`, {
-    method: 'DELETE',
-    body: JSON.stringify({ message, sha: existing.sha, branch: GH_BRANCH }),
-  });
-  if (!res.ok && res.status !== 404) throw new Error(`GitHub 删除失败（${res.status}）`);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const existing = await readFile(path);
+    if (!existing) return;
+    const res = await ghFetch(`/repos/${GH_REPO}/contents/${encodeURI(path)}`, {
+      method: 'DELETE',
+      body: JSON.stringify({ message, sha: existing.sha, branch: GH_BRANCH }),
+    });
+    if (res.ok || res.status === 404) return;
+    if (res.status !== 409) throw new Error(`GitHub 删除失败（${res.status}）`);
+    await new Promise((resolve) => setTimeout(resolve, 900));
+  }
+  throw new Error('GitHub 删除冲突，稍后重试');
 }
 
 const IMAGE_KEY = /\/images\/([A-Za-z0-9._-]+)$/;
