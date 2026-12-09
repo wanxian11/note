@@ -33,13 +33,6 @@ app.use('/api/*', async (c, next) => {
   await next();
 });
 
-app.use('/images/*', async (c, next) => {
-  const origin = c.req.header('origin') || '';
-  if (ALLOWED_ORIGINS.has(origin)) c.header('Access-Control-Allow-Origin', origin);
-  c.header('Vary', 'Origin');
-  await next();
-});
-
 function b64url(bytes: Uint8Array): string {
   let bin = '';
   bytes.forEach((b) => {
@@ -444,12 +437,14 @@ async function serveImage(request: Request, env: Bindings): Promise<Response> {
   const value = result.value as ArrayBuffer | null;
   const metadata = result.metadata as { contentType?: string } | null;
   if (!value) return new Response('not found', { status: 404 });
-  return new Response(value, {
-    headers: {
-      'content-type': metadata?.contentType || 'application/octet-stream',
-      'cache-control': 'public, max-age=31536000, immutable',
-    },
+  const headers = new Headers({
+    'content-type': metadata?.contentType || 'application/octet-stream',
+    'cache-control': 'public, max-age=31536000, immutable',
+    Vary: 'Origin',
   });
+  const origin = request.headers.get('origin') || '';
+  if (ALLOWED_ORIGINS.has(origin)) headers.set('Access-Control-Allow-Origin', origin);
+  return new Response(value, { headers });
 }
 
 export default {
