@@ -49,9 +49,12 @@ export async function publishNote(note: Note, options: PublishOptions = {}): Pro
   const password = (options.password || '').trim();
   const payload = payloadOf(note);
   let prepared = payload;
+  let imageWarning = '';
   if (getGhToken()) {
     try {
-      prepared = { ...payload, html: await rewriteImagesForStatic(payload.html) };
+      const rewritten = await rewriteImagesForStatic(payload.html);
+      prepared = { ...payload, html: rewritten.html };
+      if (rewritten.failed) imageWarning = `${rewritten.failed} 张图片没能写进静态页，读者可能看不到`;
     } catch {
       prepared = payload;
     }
@@ -95,6 +98,7 @@ export async function publishNote(note: Note, options: PublishOptions = {}): Pro
   } catch (error) {
     share.staticError = (error as Error).message || '静态页生成失败';
   }
+  if (!share.staticError && imageWarning) share.staticError = imageWarning;
 
   return share;
 }

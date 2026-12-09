@@ -156,7 +156,7 @@ export function PublishSheet({ open, onOpenChange, note, collections }: PublishS
               {error && <div className="form-error">{error}</div>}
               {share?.staticError && (
                 <div className="form-error">
-                  静态页生成失败：{share.staticError}。读者可能打不开，补好 Token 后点「更新发布」重试。
+                  静态页提示：{share.staticError}。补好后点「更新发布」重试。
                 </div>
               )}
 

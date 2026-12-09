@@ -109,7 +109,8 @@ async function ensureMedia(key: string, absUrl: string): Promise<void> {
   const path = `media/${key}`;
   const existing = await readFile(path);
   if (existing) return;
-  const res = await fetch(absUrl);
+  const bust = `${absUrl}${absUrl.includes('?') ? '&' : '?'}v=${Date.now()}`;
+  const res = await fetch(bust, { cache: 'no-store' });
   if (!res.ok) throw new Error(`图片下载失败（${res.status}）`);
   const bytes = new Uint8Array(await res.arrayBuffer());
   const put = await ghFetch(`/repos/${GH_REPO}/contents/${encodeURI(path)}`, {
@@ -119,10 +120,11 @@ async function ensureMedia(key: string, absUrl: string): Promise<void> {
   if (!put.ok) throw new Error(`图片提交失败（${put.status}）`);
 }
 
-export async function rewriteImagesForStatic(html: string): Promise<string> {
-  if (typeof DOMParser === 'undefined' || !html) return html;
+export async function rewriteImagesForStatic(html: string): Promise<{ html: string; failed: number }> {
+  if (typeof DOMParser === 'undefined' || !html) return { html, failed: 0 };
   const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
   let changed = false;
+  let failed = 0;
   for (const img of Array.from(doc.body.querySelectorAll('img'))) {
     const src = img.getAttribute('src') || '';
     const match = src.match(IMAGE_KEY);
@@ -133,10 +135,10 @@ export async function rewriteImagesForStatic(html: string): Promise<string> {
       img.setAttribute('src', sitePath('media', match[1]));
       changed = true;
     } catch {
-      // keep the original URL when the upload fails
+      failed += 1;
     }
   }
-  return changed ? doc.body.innerHTML : html;
+  return { html: changed ? doc.body.innerHTML : html, failed };
 }
 
 const READER_CSS = `
