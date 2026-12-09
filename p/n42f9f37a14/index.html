@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F3EC">
+<title>AIDoge 协议助手 · 功能介绍与玩法教程 · 拾光笔记</title>
+<meta property="og:title" content="AIDoge 协议助手 · 功能介绍与玩法教程">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="拾光笔记">
+<script>(function(){try{var d=localStorage.getItem('reader.dark')==='1';if(d)document.documentElement.setAttribute('data-theme','dark')}catch(e){}})();</script>
+<style>
+:root{color-scheme:light;--bg:#f1eee6;--paper:#fbf9f4;--paper-2:#f6f3ec;--ink:#211f1b;--ink-2:#3b3731;--muted:#6f685d;--faint:#716a5d;--line:#e6dfd2;--line-2:#d8cfbd;--accent:#b2573a;--accent-soft:#f4e3da;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;--serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","SimSun",Georgia,serif;--mono:"SFMono-Regular",ui-monospace,Menlo,Consolas,monospace}
+[data-theme=dark]{color-scheme:dark;--bg:#141311;--paper:#1c1a17;--paper-2:#171512;--ink:#ece6da;--ink-2:#d8d0c2;--muted:#b0a696;--faint:#8f8779;--line:#2e2a24;--line-2:#3a352d;--accent:#d98a6c;--accent-soft:#33231d}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.reader-top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(18px,calc((100vw - 1080px)/2));background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.reader-brand{font-family:var(--serif);font-size:14px;letter-spacing:.16em;color:var(--muted);text-decoration:none}
+.reader-actions{display:flex;align-items:center;gap:6px}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer}
+.icon-btn:hover{border-color:var(--line);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink-2);border-radius:9px;padding:7px 12px;font-size:12.5px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--line-2)}
+.reader-main{max-width:1120px;margin:0 auto;padding:40px 24px 80px}
+.reader-layout{display:grid;grid-template-columns:minmax(0,760px) 220px;gap:56px;justify-content:center;align-items:start}
+.reader-article{min-width:0}
+.reader-collection{display:inline-block;font-size:11.5px;color:var(--accent);text-decoration:none;letter-spacing:.08em;margin-bottom:14px}
+.reader-title{font-family:var(--serif);font-size:clamp(28px,4.2vw,44px);line-height:1.28;margin:0 0 14px;letter-spacing:.01em}
+.reader-meta{color:var(--faint);font-size:11.5px;letter-spacing:.04em}
+.reader-summary{font-family:var(--serif);color:var(--muted);font-size:16px;line-height:1.8;margin:22px 0 0;padding-left:14px;border-left:2px solid var(--line-2)}
+.reader-content{font-family:var(--serif);font-size:18px;line-height:1.95;margin-top:36px}
+.reader-content p{margin:0 0 1.05em}
+.reader-content h1,.reader-content h2,.reader-content h3{font-family:var(--serif);line-height:1.35;margin:1.5em 0 .6em;letter-spacing:.01em}
+.reader-content h1{font-size:1.6em}
+.reader-content h2{font-size:1.35em}
+.reader-content h3{font-size:1.15em}
+.reader-content ul,.reader-content ol{padding-left:1.4em;margin:0 0 1em}
+.reader-content li{margin:.3em 0}
+.reader-content blockquote{margin:1.1em 0;padding:.2em 0 .2em 1em;border-left:3px solid var(--accent);color:var(--muted)}
+.reader-content pre{background:#2b2823;color:#f4efe4;border-radius:10px;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.7;margin:1.1em 0}
+.reader-content code{font-family:var(--mono);font-size:.86em;background:rgba(33,31,27,.06);padding:.15em .35em;border-radius:4px}
+.reader-content pre code{background:transparent;padding:0;font-size:inherit}
+.reader-content hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+.reader-content a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.reader-content img{max-width:100%;height:auto;border-radius:8px}
+.reader-content ul[data-type=taskList]{list-style:none;padding-left:0}
+.reader-content ul[data-type=taskList] li{display:flex;gap:8px;align-items:flex-start}
+.reader-content ul[data-type=taskList] li>label{flex:0 0 auto;margin-top:.45em}
+.reader-content input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px;pointer-events:none}
+.reader-content ul[data-type=taskList] li>div{flex:1;min-width:0}
+.reader-content li[data-checked=true]>div{color:var(--muted);text-decoration:line-through}
+.reader-content table{border-collapse:collapse;width:100%;margin:1.1em 0;font-size:.92em}
+.reader-content th,.reader-content td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.reader-content th{background:var(--paper-2);font-weight:600}
+.reader-foot{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:18px}
+.reader-prev-next{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.reader-nav-link{display:flex;align-items:center;gap:8px;padding:12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink-2);font-size:12.5px;background:var(--paper);min-width:0}
+.reader-nav-link.next{justify-content:flex-end;text-align:right}
+.reader-nav-link small{display:block;color:var(--faint);font-size:10.5px;margin-bottom:2px}
+.reader-nav-link span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reader-nav-link:hover{border-color:var(--line-2)}
+.reader-toc{position:sticky;top:88px;border-left:1px solid var(--line);padding-left:18px;max-height:calc(100dvh - 120px);overflow-y:auto}
+.reader-toc-title{font-size:10.5px;letter-spacing:.16em;color:var(--faint);margin-bottom:8px}
+.reader-toc-item{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);font-size:12px;line-height:1.5;padding:5px 0;text-decoration:none}
+.reader-toc-item:hover{color:var(--ink)}
+.reader-toc-item.level-3{padding-left:12px;font-size:11.5px}
+.reader-lock,.reader-message{max-width:460px;margin:80px auto;text-align:center;color:var(--muted)}
+.reader-lock h1,.reader-message h1{font-family:var(--serif);color:var(--ink);font-size:24px;margin:16px 0 8px}
+.reader-lock form{display:flex;gap:8px;margin-top:18px}
+.reader-lock input{flex:1;min-width:0;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:9px;padding:9px 12px;font-size:14px}
+.reader-lock .btn{background:var(--accent);border-color:var(--accent);color:#fff8f3}
+.form-error{color:#a5483d;font-size:12px;margin-top:10px}
+.collection-list{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.collection-item{display:block;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--paper);text-decoration:none;color:inherit}
+.collection-item:hover{border-color:var(--line-2)}
+.collection-item h2{font-family:var(--serif);font-size:19px;margin:0 0 6px}
+.collection-item p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.collection-item time{display:block;color:var(--faint);font-size:11px;margin-top:8px;letter-spacing:.04em}
+@media (max-width:1080px){.reader-layout{grid-template-columns:minmax(0,760px)}.reader-toc{display:none}}
+@media (max-width:640px){.reader-main{padding:24px 18px 64px}.reader-content{font-size:17px;line-height:1.9}.reader-prev-next{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="reader-top">
+  <a class="reader-brand" href="/note/">拾光笔记</a>
+  <div class="reader-actions">
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换深色">☾</button>
+    <button class="btn" id="copy-link" type="button">复制链接</button>
+  </div>
+</header>
+<main class="reader-main"><div class="reader-layout"><article class="reader-article">
+        
+        <h1 class="reader-title">AIDoge 协议助手 · 功能介绍与玩法教程</h1>
+        <div class="reader-meta">2026-12-10 · 拾光笔记</div>
+        
+        <div class="reader-content"><p>这篇是给<strong>已经在玩 AIDoge</strong>（或准备入场）的玩家看的：介绍协议助手能帮你干什么、怎么用，以及平台本身的玩法拆解。不聊技术原理，直接上干货。</p><h2 id="section-1">一、协议助手是什么</h2><p>一句话：<strong>把你在 AIDoge 里的日常操作全部自动化</strong>。你手动玩一天要做的事——签到、点遍各个页面领奖励、管理挖矿订单、每天额度内的 DOGE 卖出——助手几分钟全部做完，而且支持多账号一起跑。</p><h3 id="section-2">核心功能一览</h3><ul><li><p><strong>批量注册</strong>：全自动开新号。建临时邮箱 → 收验证码 → 完成注册 → 顺手做一轮新人任务，全程无需动手，间隔可调（默认 20 秒），一次最多 50 个</p></li><li><p><strong>一键养号</strong>：所有账号依次执行「签到 → 6 项行为上报 → 领取全部可领奖励」，每步自动判断（已签/已领的直接跳过，不浪费请求）</p></li><li><p><strong>余额查询</strong>：每个账号的余额、签到天数、任务状态一目了然</p></li><li><p><strong>账号管理</strong>：导入导出（txt/csv），换设备不丢号</p></li><li><p><strong>挖矿管理</strong>（Rhino 手机版）：一键满额挖矿、停止全部订单、查看矿池收益</p></li><li><p><strong>卖出/额度</strong>（Rhino 手机版）：自动按当日剩余额度分笔卖出 DOGE，额度不足会提示买额度</p></li><li><p><strong>多域名容灾</strong>（Rhino 手机版）：主站打不开时自动切换备用域名（内置 6 个）</p></li></ul><h2 id="section-3">二、使用教程（以手机版为例）</h2><h3 id="section-4">第 1 步：拿到两把钥匙</h3><p><strong>邀请码</strong>：打开 aidoge.app → 我的 → 合作伙伴，复制（DE 开头）。注册新号必须用它。</p><p><strong>邮箱 API Key</strong>：到 temporam.com 注册 → 创建 API Key。注册新号要靠它收验证码（免费额度 3 个邮箱，满了助手会自动回收最旧的腾位）。</p><h3 id="section-5">第 2 步：填进助手</h3><p>打开助手 → 「设置」（Rhino 版在「账号/数据」页）→ 填入邀请码和 API Key → 保存。<strong>只需填一次</strong>，之后所有功能共用。</p><h3 id="section-6">第 3 步：批量注册新号</h3><p>点「批量注册」→ 输入数量 → 开始。工具自动跑完整条链路：</p><p>建邮箱 → 签注册票据 → 提交注册 → 收 6 位验证码 → 验证登录 → 做一轮新人任务 → 等 20 秒 → 下一个</p><blockquote><p>注册完的账号自动保存（邮箱----密码----token）。<strong>密码是随机生成的，务必导出备份</strong>，丢了找不回。</p></blockquote><h3 id="section-7">第 4 步：每天一键养号</h3><p>每天打开助手 → 点「一键做任务」。所有账号自动完成：签到 + 6 项行为 + 领奖 + （可选）卖出。跑完看余额变化就行。</p><h3 id="section-8">第 5 步：挖矿与卖出（进阶）</h3><p><strong>满额挖矿</strong>：把可用余额按服务端上限投入矿池，优先追加到已有订单（不浪费订单位），保留你设置的最低余额。订单随时可停，本金立即回来。</p><p><strong>每日卖出</strong>：每天有卖出额度，助手按剩余额度分笔把 DOGE 卖成 U。额度用完会明确提示（而不是误导性的「余额不足」），可以等明天或花 USDT 买额度。</p><h2 id="section-9">三、AIDoge 玩法拆解</h2><p>把平台能给钱的路子拆开看，你就知道助手为什么按这个顺序做事情：</p><h3 id="section-10">① 签到奖励（每日）</h3><p>每天登录签到直接发奖励。<strong>注意连续性</strong>：中断一天重新开始计算的话会少拿连续奖励，所以助手每天帮你自动签。</p><h3 id="section-11">② 行为任务（六大类）</h3><p>平台统计六种行为发放奖励：</p><ul><li><p>daily_login —— 每日登录</p></li><li><p>view_market —— 浏览行情页</p></li><li><p>view_strategies —— 浏览策略页</p></li><li><p>enter_doge —— 进入 DOGE 专区</p></li><li><p>view_mining_status —— 查看挖矿状态</p></li><li><p>share_invitation —— 分享邀请</p></li></ul><p>这六项每项都有奖励上限（done 了就是 done），<strong>全部做完才是一天的满收益</strong>。手动点要开 6 个页面，助手一次上报完成。</p><h3 id="section-12">③ 领奖（滚动池）</h3><p>做完任务奖励不是立即到账，而是进「可领取」池。助手会遍历池子把能领的全领掉（最多 3 轮，防止服务端分批放）。</p><h3 id="section-13">④ 挖矿（本金收益）</h3><p>把 DOGE 投入矿池按时间产生收益，收益 = 本金 × 时长收益。三个要点：</p><ul><li><p><strong>订单制</strong>：每笔挖矿是一个订单，有服务端上限（单笔最大金额）</p></li><li><p><strong>灵活停</strong>：随时 stop，本金立即回可用余额，收益照结</p></li><li><p><strong>追加策略</strong>：余额多了优先 add 到已有订单，省订单位</p></li></ul><h3 id="section-14">⑤ 卖出变现（每日限额）</h3><p>DOGE 卖成 U 每天有额度（quota），超出部分当天卖不了。两个实用认知：</p><ul><li><p>报价接口提示「余额不足」时，<strong>先看是不是额度用完了</strong>（这是最常见的误判）</p></li><li><p>急用可以花 USDT 买额度，不急就等第二天刷新</p></li></ul><h3 id="section-15">⑥ 邀请返佣（放大收益）</h3><p>你的邀请码（DE 开头）每拉一个新注册用户都有返佣。助手批量注册本身就依赖邀请码——<strong>把自己的邀请码填进助手注册出来的号，等于自己给自己返佣</strong>。这也是很多人多开的核心逻辑。</p><h2 id="section-16">四、推荐每日节奏</h2><ol><li><p>早上：打开助手 → 一键做任务（签到+上报+领奖，几分钟跑完）</p></li><li><p>有新资金：满额挖矿投进去</p></li><li><p>有空档：批量注册补几个新号（新号第一轮任务收益最高）</p></li><li><p>晚上：卖出当日额度内的 DOGE 变现</p></li></ol><blockquote><p>核心逻辑：任务奖励是保底，挖矿是本金增值，卖出变现靠每日额度——三件事助手都能替你跑。</p></blockquote><h2 id="section-17">五、常见问题</h2><h3 id="section-18">注册报「邀请码无效」？</h3><p>邀请码要 DE 开头且真实有效，复制时别带空格。</p><h3 id="section-19">收不到验证码？</h3><p>把「等码超时」调大（默认 60 秒）。Temporam 满 3 个邮箱时助手会自动删最旧的腾位。</p><h3 id="section-20">提示「已签到」？</h3><p>正常，今天签过了，助手自动跳过。</p><h3 id="section-21">卖出提示「余额不足」？</h3><p>九成是当日额度用完了，不是真没余额。等明天或买额度。</p><h3 id="section-22">网站打不开？</h3><p>换备用域名（助手会自动探测）：aidoge.app / aidoge368 / 556 / 398 / 225 / 330.com。</p><h3 id="section-23">账号数据在哪？</h3><p>手机版 <code>/sdcard/AIDoge助手/accounts.json</code>，支持 txt/csv 导入导出，换设备导一份再导入即可。</p><h2 id="section-24">六、注意事项</h2><ul><li><p><strong>备份账号</strong>：密码明文存本地，导出文件别外传，设备别借人</p></li><li><p><strong>Auto.js Pro 付费版</strong>才能跑手机版（免费版无打包能力）</p></li><li><p><strong>批量注册保持亮屏</strong>：关掉电池优化，防止系统杀进程</p></li><li><p><strong>公共 WiFi 慎用</strong>：助手为兼容旧设备关闭了证书校验</p></li><li><p><strong>理性使用</strong>：助手只自动化你自己账号的日常操作，平台规则与风险自担</p></li></ul><h2 id="section-25">七、总结</h2><p>填两个 Key → 一键注册 → 每天一键养号 → 挖矿卖出交给助手。把每天手动操作的半小时省下来，多号收益集中管理。祝顺利 🐕</p><img src="/note/media/e7c5b4bc-fb4a-4ec6-a721-07bfd3f3ebfe.jpg" data-align="center" loading="lazy"></div>
+        <footer class="reader-foot">
+          
+        </footer>
+      </article><aside class="reader-toc" aria-label="目录"><div class="reader-toc-title">目录</div><a class="reader-toc-item level-2" href="#section-1">一、协议助手是什么</a><a class="reader-toc-item level-3" href="#section-2">核心功能一览</a><a class="reader-toc-item level-2" href="#section-3">二、使用教程（以手机版为例）</a><a class="reader-toc-item level-3" href="#section-4">第 1 步：拿到两把钥匙</a><a class="reader-toc-item level-3" href="#section-5">第 2 步：填进助手</a><a class="reader-toc-item level-3" href="#section-6">第 3 步：批量注册新号</a><a class="reader-toc-item level-3" href="#section-7">第 4 步：每天一键养号</a><a class="reader-toc-item level-3" href="#section-8">第 5 步：挖矿与卖出（进阶）</a><a class="reader-toc-item level-2" href="#section-9">三、AIDoge 玩法拆解</a><a class="reader-toc-item level-3" href="#section-10">① 签到奖励（每日）</a><a class="reader-toc-item level-3" href="#section-11">② 行为任务（六大类）</a><a class="reader-toc-item level-3" href="#section-12">③ 领奖（滚动池）</a><a class="reader-toc-item level-3" href="#section-13">④ 挖矿（本金收益）</a><a class="reader-toc-item level-3" href="#section-14">⑤ 卖出变现（每日限额）</a><a class="reader-toc-item level-3" href="#section-15">⑥ 邀请返佣（放大收益）</a><a class="reader-toc-item level-2" href="#section-16">四、推荐每日节奏</a><a class="reader-toc-item level-2" href="#section-17">五、常见问题</a><a class="reader-toc-item level-3" href="#section-18">注册报「邀请码无效」？</a><a class="reader-toc-item level-3" href="#section-19">收不到验证码？</a><a class="reader-toc-item level-3" href="#section-20">提示「已签到」？</a><a class="reader-toc-item level-3" href="#section-21">卖出提示「余额不足」？</a><a class="reader-toc-item level-3" href="#section-22">网站打不开？</a><a class="reader-toc-item level-3" href="#section-23">账号数据在哪？</a><a class="reader-toc-item level-2" href="#section-24">六、注意事项</a><a class="reader-toc-item level-2" href="#section-25">七、总结</a></aside></div></main>
+<script>(function(){
+  var btn=document.getElementById('theme-toggle');
+  function current(){return document.documentElement.getAttribute('data-theme')==='dark'}
+  if(btn){btn.addEventListener('click',function(){
+    var next=!current();
+    if(next)document.documentElement.setAttribute('data-theme','dark');else document.documentElement.removeAttribute('data-theme');
+    try{localStorage.setItem('reader.dark',next?'1':'0')}catch(e){}
+    btn.textContent=next?'☀':'☾';
+    btn.setAttribute('aria-label',next?'切换浅色':'切换深色');
+  });
+  btn.textContent=current()?'☀':'☾';}
+  var copy=document.getElementById('copy-link');
+  if(copy){copy.addEventListener('click',function(){
+    var url=location.href;
+    var done=function(){copy.textContent='已复制';setTimeout(function(){copy.textContent='复制链接'},1600)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done).catch(function(){window.prompt('复制链接',url)})}
+    else{window.prompt('复制链接',url)}
+  });}
+})();</script>
+</body>
+</html>
