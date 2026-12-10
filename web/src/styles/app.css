@@ -1081,6 +1081,8 @@ a {
 .reader-content video {
   display: block;
   max-width: 100%;
+  max-height: 70vh;
+  width: auto;
   height: auto;
   margin: 1.2em auto;
   border-radius: 8px;

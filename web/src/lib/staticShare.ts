@@ -187,7 +187,7 @@ a{color:var(--accent)}
 .reader-content hr{border:0;border-top:1px solid var(--line);margin:2em 0}
 .reader-content a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .reader-content img,.reader-content video{max-width:100%;height:auto;border-radius:8px}
-.reader-content video{display:block;margin:1.2em auto;background:#000}
+.reader-content video{display:block;max-height:70vh;width:auto;margin:1.2em auto;background:#000}
 .reader-content ul[data-type=taskList]{list-style:none;padding-left:0}
 .reader-content ul[data-type=taskList] li{display:flex;gap:8px;align-items:flex-start}
 .reader-content ul[data-type=taskList] li>label{flex:0 0 auto;margin-top:.45em}
