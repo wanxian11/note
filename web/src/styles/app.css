@@ -1077,6 +1077,16 @@ a {
   border-radius: 8px;
 }
 
+.paper-content video,
+.reader-content video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.2em auto;
+  border-radius: 8px;
+  background: #000;
+}
+
 .paper-content ul[data-type="taskList"],
 .reader-content ul[data-type="taskList"] {
   list-style: none;

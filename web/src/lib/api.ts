@@ -19,7 +19,7 @@ export function resolveAssetUrl(url: string): string {
 
 export function resolveAssetHtml(html: string): string {
   if (!API_ORIGIN || !html) return html;
-  return html.replace(/(<img\b[^>]*?\bsrc=")(\/images\/[^"]*)(")/gi, (_match, head: string, src: string, tail: string) => {
+  return html.replace(/(<(?:img|video)\b[^>]*?\bsrc=")(\/images\/[^"]*)(")/gi, (_match, head: string, src: string, tail: string) => {
     return `${head}${API_ORIGIN}${src}${tail}`;
   });
 }

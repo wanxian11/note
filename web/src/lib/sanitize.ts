@@ -20,7 +20,7 @@ function installHook() {
 export function sanitize(html: string): string {
   installHook();
   return DOMPurify.sanitize(html || '', {
-    ADD_TAGS: ['input', 'label', 'figure', 'figcaption'],
+    ADD_TAGS: ['input', 'label', 'figure', 'figcaption', 'video'],
     ADD_ATTR: [
       'data-type',
       'data-checked',
@@ -34,6 +34,11 @@ export function sanitize(html: string): string {
       'loading',
       'target',
       'rel',
+      'controls',
+      'playsinline',
+      'preload',
+      'poster',
+      'src',
     ],
     ADD_DATA_URI_TAGS: ['img'],
     ALLOW_DATA_ATTR: true,
@@ -51,7 +56,7 @@ export function prepareReaderHtml(html: string): { html: string; toc: TocItem[] 
   const clean = sanitize(html);
   if (typeof DOMParser === 'undefined') return { html: clean, toc: [] };
   const doc = new DOMParser().parseFromString(`<body>${clean}</body>`, 'text/html');
-  doc.body.querySelectorAll('img').forEach((img) => {
+  doc.body.querySelectorAll('img, video').forEach((img) => {
     const src = img.getAttribute('src');
     if (src) img.setAttribute('src', resolveAssetUrl(src));
   });

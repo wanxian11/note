@@ -26,6 +26,7 @@ import type { Folder, Note } from '../types';
 import { api, resolveAssetHtml } from '../lib/api';
 import { compressImage, dataUrlToBlob } from '../lib/images';
 import { ResizableImage } from './ResizableImage';
+import { VideoNode } from './VideoNode';
 import { Toolbar } from './Toolbar';
 
 const lowlight = createLowlight({ javascript, typescript, bash, json, python, xml, css, markdown });
@@ -42,6 +43,7 @@ const extensions = [
     HTMLAttributes: { rel: 'noopener noreferrer', target: '_blank' },
   }),
   ResizableImage.configure({ inline: false, allowBase64: true }),
+  VideoNode,
   Table.configure({ resizable: true }),
   TableRow,
   TableHeader,

@@ -404,8 +404,11 @@ app.post('/api/images', async (c) => {
   const form = await c.req.formData().catch(() => null);
   const file = form?.get('file');
   if (!(file instanceof File)) return c.json({ error: 'missing file' }, 400);
-  if (!file.type.startsWith('image/')) return c.json({ error: 'not an image' }, 400);
-  if (file.size > 8 * 1024 * 1024) return c.json({ error: 'image too large' }, 413);
+  const isImage = file.type.startsWith('image/');
+  const isVideo = file.type.startsWith('video/');
+  if (!isImage && !isVideo) return c.json({ error: 'not an image or video' }, 400);
+  const limit = isVideo ? 24 * 1024 * 1024 : 8 * 1024 * 1024;
+  if (file.size > limit) return c.json({ error: isVideo ? 'video too large' : 'image too large' }, 413);
   const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
   const key = `${crypto.randomUUID()}.${ext}`;
   await c.env.IMAGES.put(key, await file.arrayBuffer(), { metadata: { contentType: file.type } });
@@ -440,10 +443,27 @@ async function serveImage(request: Request, env: Bindings): Promise<Response> {
   const headers = new Headers({
     'content-type': metadata?.contentType || 'application/octet-stream',
     'cache-control': 'public, max-age=31536000, immutable',
+    'accept-ranges': 'bytes',
     Vary: 'Origin',
   });
   const origin = request.headers.get('origin') || '';
   if (ALLOWED_ORIGINS.has(origin)) headers.set('Access-Control-Allow-Origin', origin);
+
+  const range = request.headers.get('range');
+  const total = value.byteLength;
+  if (range) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+    if (match) {
+      const start = match[1] ? Number(match[1]) : 0;
+      const end = match[2] ? Math.min(Number(match[2]), total - 1) : total - 1;
+      if (start <= end && start < total) {
+        const chunk = value.slice(start, end + 1);
+        headers.set('content-range', `bytes ${start}-${end}/${total}`);
+        headers.set('content-length', String(chunk.byteLength));
+        return new Response(chunk, { status: 206, headers });
+      }
+    }
+  }
   return new Response(value, { headers });
 }
 

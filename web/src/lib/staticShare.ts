@@ -135,7 +135,7 @@ export async function rewriteImagesForStatic(html: string): Promise<{ html: stri
   const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
   let changed = false;
   let failed = 0;
-  for (const img of Array.from(doc.body.querySelectorAll('img'))) {
+  for (const img of Array.from(doc.body.querySelectorAll('img, video'))) {
     const src = img.getAttribute('src') || '';
     const match = src.match(IMAGE_KEY);
     if (!match) continue;
@@ -186,7 +186,8 @@ a{color:var(--accent)}
 .reader-content pre code{background:transparent;padding:0;font-size:inherit}
 .reader-content hr{border:0;border-top:1px solid var(--line);margin:2em 0}
 .reader-content a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
-.reader-content img{max-width:100%;height:auto;border-radius:8px}
+.reader-content img,.reader-content video{max-width:100%;height:auto;border-radius:8px}
+.reader-content video{display:block;margin:1.2em auto;background:#000}
 .reader-content ul[data-type=taskList]{list-style:none;padding-left:0}
 .reader-content ul[data-type=taskList] li{display:flex;gap:8px;align-items:flex-start}
 .reader-content ul[data-type=taskList] li>label{flex:0 0 auto;margin-top:.45em}
