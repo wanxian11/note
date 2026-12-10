@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F3EC">
+<title>手机微信打开测试 · 拾光笔记</title>
+<meta property="og:title" content="手机微信打开测试">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="拾光笔记">
+<script>(function(){try{var d=localStorage.getItem('reader.dark')==='1';if(d)document.documentElement.setAttribute('data-theme','dark')}catch(e){}})();</script>
+<style>
+:root{color-scheme:light;--bg:#f1eee6;--paper:#fbf9f4;--paper-2:#f6f3ec;--ink:#211f1b;--ink-2:#3b3731;--muted:#6f685d;--faint:#716a5d;--line:#e6dfd2;--line-2:#d8cfbd;--accent:#b2573a;--accent-soft:#f4e3da;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;--serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","SimSun",Georgia,serif;--mono:"SFMono-Regular",ui-monospace,Menlo,Consolas,monospace}
+[data-theme=dark]{color-scheme:dark;--bg:#141311;--paper:#1c1a17;--paper-2:#171512;--ink:#ece6da;--ink-2:#d8d0c2;--muted:#b0a696;--faint:#8f8779;--line:#2e2a24;--line-2:#3a352d;--accent:#d98a6c;--accent-soft:#33231d}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.reader-top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(18px,calc((100vw - 1080px)/2));background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.reader-brand{font-family:var(--serif);font-size:14px;letter-spacing:.16em;color:var(--muted);text-decoration:none}
+.reader-actions{display:flex;align-items:center;gap:6px}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer}
+.icon-btn:hover{border-color:var(--line);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink-2);border-radius:9px;padding:7px 12px;font-size:12.5px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--line-2)}
+.reader-main{max-width:1120px;margin:0 auto;padding:40px 24px 80px}
+.reader-layout{display:grid;grid-template-columns:minmax(0,760px) 220px;gap:56px;justify-content:center;align-items:start}
+.reader-article{min-width:0}
+.reader-collection{display:inline-block;font-size:11.5px;color:var(--accent);text-decoration:none;letter-spacing:.08em;margin-bottom:14px}
+.reader-title{font-family:var(--serif);font-size:clamp(28px,4.2vw,44px);line-height:1.28;margin:0 0 14px;letter-spacing:.01em}
+.reader-meta{color:var(--faint);font-size:11.5px;letter-spacing:.04em}
+.reader-summary{font-family:var(--serif);color:var(--muted);font-size:16px;line-height:1.8;margin:22px 0 0;padding-left:14px;border-left:2px solid var(--line-2)}
+.reader-content{font-family:var(--serif);font-size:18px;line-height:1.95;margin-top:36px}
+.reader-content p{margin:0 0 1.05em}
+.reader-content h1,.reader-content h2,.reader-content h3{font-family:var(--serif);line-height:1.35;margin:1.5em 0 .6em;letter-spacing:.01em}
+.reader-content h1{font-size:1.6em}
+.reader-content h2{font-size:1.35em}
+.reader-content h3{font-size:1.15em}
+.reader-content ul,.reader-content ol{padding-left:1.4em;margin:0 0 1em}
+.reader-content li{margin:.3em 0}
+.reader-content blockquote{margin:1.1em 0;padding:.2em 0 .2em 1em;border-left:3px solid var(--accent);color:var(--muted)}
+.reader-content pre{background:#2b2823;color:#f4efe4;border-radius:10px;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.7;margin:1.1em 0}
+.reader-content code{font-family:var(--mono);font-size:.86em;background:rgba(33,31,27,.06);padding:.15em .35em;border-radius:4px}
+.reader-content pre code{background:transparent;padding:0;font-size:inherit}
+.reader-content hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+.reader-content a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.reader-content img{max-width:100%;height:auto;border-radius:8px}
+.reader-content ul[data-type=taskList]{list-style:none;padding-left:0}
+.reader-content ul[data-type=taskList] li{display:flex;gap:8px;align-items:flex-start}
+.reader-content ul[data-type=taskList] li>label{flex:0 0 auto;margin-top:.45em}
+.reader-content input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px;pointer-events:none}
+.reader-content ul[data-type=taskList] li>div{flex:1;min-width:0}
+.reader-content li[data-checked=true]>div{color:var(--muted);text-decoration:line-through}
+.reader-content table{border-collapse:collapse;width:100%;margin:1.1em 0;font-size:.92em}
+.reader-content th,.reader-content td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.reader-content th{background:var(--paper-2);font-weight:600}
+.reader-foot{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:18px}
+.reader-prev-next{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.reader-nav-link{display:flex;align-items:center;gap:8px;padding:12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink-2);font-size:12.5px;background:var(--paper);min-width:0}
+.reader-nav-link.next{justify-content:flex-end;text-align:right}
+.reader-nav-link small{display:block;color:var(--faint);font-size:10.5px;margin-bottom:2px}
+.reader-nav-link span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reader-nav-link:hover{border-color:var(--line-2)}
+.reader-toc{position:sticky;top:88px;border-left:1px solid var(--line);padding-left:18px;max-height:calc(100dvh - 120px);overflow-y:auto}
+.reader-toc-title{font-size:10.5px;letter-spacing:.16em;color:var(--faint);margin-bottom:8px}
+.reader-toc-item{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);font-size:12px;line-height:1.5;padding:5px 0;text-decoration:none}
+.reader-toc-item:hover{color:var(--ink)}
+.reader-toc-item.level-3{padding-left:12px;font-size:11.5px}
+.reader-lock,.reader-message{max-width:460px;margin:80px auto;text-align:center;color:var(--muted)}
+.reader-lock h1,.reader-message h1{font-family:var(--serif);color:var(--ink);font-size:24px;margin:16px 0 8px}
+.reader-lock form{display:flex;gap:8px;margin-top:18px}
+.reader-lock input{flex:1;min-width:0;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:9px;padding:9px 12px;font-size:14px}
+.reader-lock .btn{background:var(--accent);border-color:var(--accent);color:#fff8f3}
+.form-error{color:#a5483d;font-size:12px;margin-top:10px}
+.collection-list{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.collection-item{display:block;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--paper);text-decoration:none;color:inherit}
+.collection-item:hover{border-color:var(--line-2)}
+.collection-item h2{font-family:var(--serif);font-size:19px;margin:0 0 6px}
+.collection-item p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.collection-item time{display:block;color:var(--faint);font-size:11px;margin-top:8px;letter-spacing:.04em}
+@media (max-width:1080px){.reader-layout{grid-template-columns:minmax(0,760px)}.reader-toc{display:none}}
+@media (max-width:640px){.reader-main{padding:24px 18px 64px}.reader-content{font-size:17px;line-height:1.9}.reader-prev-next{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="reader-top">
+  <a class="reader-brand" href="/note/">拾光笔记</a>
+  <div class="reader-actions">
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换深色">☾</button>
+    <button class="btn" id="copy-link" type="button">复制链接</button>
+  </div>
+</header>
+<main class="reader-main"><div class="reader-layout"><article class="reader-article">
+        
+        <h1 class="reader-title">手机微信打开测试</h1>
+        <div class="reader-meta">2026-12-10 · 拾光笔记</div>
+        
+        <div class="reader-content"><p>这是一篇刚生成的测试笔记，用来验证分享链接在手机微信里能不能直接打开。</p><h2 id="section-1">这条链接是什么</h2><p>页面是 GitHub Pages 上的静态文件，不经过 Cloudflare API，正文和图片都在同一个页面里。</p><h2 id="section-2">如果你看到这段文字</h2><p>说明手机端加载正常，可以直接把链接发给别人。</p></div>
+        <footer class="reader-foot">
+          
+        </footer>
+      </article><aside class="reader-toc" aria-label="目录"><div class="reader-toc-title">目录</div><a class="reader-toc-item level-2" href="#section-1">这条链接是什么</a><a class="reader-toc-item level-2" href="#section-2">如果你看到这段文字</a></aside></div></main>
+<script>(function(){
+  var btn=document.getElementById('theme-toggle');
+  function current(){return document.documentElement.getAttribute('data-theme')==='dark'}
+  if(btn){btn.addEventListener('click',function(){
+    var next=!current();
+    if(next)document.documentElement.setAttribute('data-theme','dark');else document.documentElement.removeAttribute('data-theme');
+    try{localStorage.setItem('reader.dark',next?'1':'0')}catch(e){}
+    btn.textContent=next?'☀':'☾';
+    btn.setAttribute('aria-label',next?'切换浅色':'切换深色');
+  });
+  btn.textContent=current()?'☀':'☾';}
+  var copy=document.getElementById('copy-link');
+  if(copy){copy.addEventListener('click',function(){
+    var url=location.href;
+    var done=function(){copy.textContent='已复制';setTimeout(function(){copy.textContent='复制链接'},1600)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done).catch(function(){window.prompt('复制链接',url)})}
+    else{window.prompt('复制链接',url)}
+  });}
+})();</script>
+</body>
+</html>
