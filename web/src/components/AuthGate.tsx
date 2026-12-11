@@ -51,7 +51,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
       await flushOutbox();
       setState('ready');
     } catch (err) {
-      setError((err as Error).message || '登录失败');
+      const message = (err as Error).message || '登录失败';
+      setError(err instanceof ApiError && err.status === 0 ? `${message}。也可以先点「离线打开（不同步）」继续写。` : message);
       setState('login');
     } finally {
       setBusy(false);

@@ -72,12 +72,20 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 8000
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(`${API_BASE}${path}`, {
-      credentials: 'same-origin',
-      ...init,
-      headers,
-      signal: controller.signal,
-    });
+    let response: Response;
+    try {
+      response = await fetch(`${API_BASE}${path}`, {
+        credentials: 'same-origin',
+        ...init,
+        headers,
+        signal: controller.signal,
+      });
+    } catch (error) {
+      if ((error as Error).name === 'AbortError') {
+        throw new ApiError(0, '连接云端超时，检查网络或代理后重试');
+      }
+      throw new ApiError(0, '连不上云端，检查网络或代理后重试');
+    }
     const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
     if (!response.ok) {
       throw new ApiError(response.status, String(data.error || `HTTP ${response.status}`));
