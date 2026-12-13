@@ -15,6 +15,41 @@ body {
   background: rgba(13, 107, 206, 0.16);
 }
 
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(16, 40, 68, 0.18) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(16, 40, 68, 0.16);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 40, 68, 0.3);
+  background-clip: content-box;
+}
+
+[data-theme="dark"] * {
+  scrollbar-color: rgba(212, 230, 248, 0.2) transparent;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: rgba(212, 230, 248, 0.18);
+  background-clip: content-box;
+}
+
 /* ---------- Z0 天光底 + 三栏卡片 ---------- */
 .app-shell {
   height: 100dvh;

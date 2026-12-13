@@ -1,6 +1,12 @@
 :root{color-scheme:light;--bg:radial-gradient(62% 66% at 14% 20%,rgba(104,168,232,.34) 0%,transparent 68%),radial-gradient(56% 58% at 86% 18%,rgba(238,202,168,.28) 0%,transparent 66%),radial-gradient(58% 62% at 50% 88%,rgba(102,192,164,.22) 0%,transparent 68%),#E6ECF2;--card:#fff;--card-soft:rgba(255,255,255,.64);--border:rgba(16,40,68,.065);--shadow:0 1px 2px rgba(16,40,68,.036),0 12px 28px -14px rgba(16,40,68,.085);--ink:#141b24;--ink-2:#4d5a6a;--muted:#6f7c8c;--faint:#8491a1;--divider:rgba(16,40,68,.072);--tint:rgba(16,46,78,.032);--accent:#0d6bce;--green:#0e825e;--danger:#c93228;--lg:rgba(255,255,255,.46);--lg-h:rgba(255,255,255,.66);--lg-shadow:0 1px 2px rgba(15,24,36,.055),0 8px 22px -12px rgba(15,24,36,.16);--rim:linear-gradient(135deg,rgba(255,255,255,1) 0%,rgba(15,24,36,.14) 44%,rgba(15,24,36,.11) 60%,rgba(255,255,255,.94) 100%);--sans:"Noto Sans SC","Source Han Sans SC","PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;--mono:"SFMono-Regular",ui-monospace,Menlo,Consolas,monospace}
 [data-theme=dark]{color-scheme:dark;--bg:radial-gradient(60% 64% at 14% 20%,rgba(40,114,198,.2) 0%,transparent 68%),radial-gradient(54% 58% at 86% 20%,rgba(188,136,92,.1) 0%,transparent 66%),radial-gradient(56% 62% at 50% 88%,rgba(28,142,110,.14) 0%,transparent 68%),#0a0d12;--card:#1c232e;--card-soft:rgba(27,34,44,.58);--border:rgba(212,230,248,.09);--shadow:0 10px 28px -12px rgba(0,0,0,.52);--ink:#f2f5f9;--ink-2:#a6b2c0;--muted:#7a8694;--faint:#6b7684;--divider:rgba(212,230,248,.085);--tint:rgba(255,255,255,.036);--accent:#56aeff;--green:#38d29b;--danger:#ff746c;--lg:rgba(255,255,255,.055);--lg-h:rgba(255,255,255,.105);--lg-shadow:0 10px 24px -10px rgba(0,0,0,.54);--rim:linear-gradient(135deg,rgba(255,255,255,.44) 0%,rgba(255,255,255,.07) 40%,rgba(255,255,255,.02) 64%,rgba(255,255,255,.22) 100%)}
 *{box-sizing:border-box}
+*{scrollbar-width:thin;scrollbar-color:rgba(16,40,68,.18) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(16,40,68,.16);border:3px solid transparent;background-clip:content-box;border-radius:999px}
+[data-theme=dark] *{scrollbar-color:rgba(212,230,248,.2) transparent}
+[data-theme=dark] ::-webkit-scrollbar-thumb{background:rgba(212,230,248,.18);background-clip:content-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 a{color:var(--accent)}
