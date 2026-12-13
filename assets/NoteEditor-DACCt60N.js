@@ -1,4 +1,4 @@
-import{c as De,r as be,R as lt,T as bh,N as yh,j as A,b as wo,U as kh,X as xh}from"./index-9Klu4fQU.js";import{p as Eh,c as su,d as ou,T as Sh,S as wh}from"./Workspace-CsJ_9u_f.js";import{A as Ch}from"./arrow-left-CNXeCC-4.js";import"./SharePanel-D94kgXEb.js";/**
+import{c as De,r as be,R as lt,T as bh,N as yh,j as A,b as wo,U as kh,X as xh}from"./index-C1Knz4nQ.js";import{p as Eh,c as su,d as ou,T as Sh,S as wh}from"./Workspace-D_gVVvzV.js";import{A as Ch}from"./arrow-left-4VBz_pIQ.js";import"./SharePanel-DfTN7prW.js";/**
  * @license lucide-react v0.468.0 - ISC
  *
  * This source code is licensed under the ISC license.

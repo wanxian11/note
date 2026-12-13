@@ -828,8 +828,29 @@ body {
     gap: 0;
   }
 
-  .sidebar,
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: min(290px, 84vw);
+    z-index: 40;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease;
+    border-radius: 0;
+    border: 0;
+    box-shadow: var(--shadow);
+    background: var(--acrylic-bg);
+    backdrop-filter: blur(48px) saturate(160%);
+    -webkit-backdrop-filter: blur(48px) saturate(160%);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
   .list-pane {
+    height: 100dvh;
     border-radius: 0;
     border: 0;
     box-shadow: none;
@@ -837,12 +858,21 @@ body {
     backdrop-filter: none;
   }
 
-  .list-pane {
-    height: 100dvh;
+  .editor-pane {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: none;
+    border-radius: 0;
+    background: var(--bg);
   }
 
-  .editor-pane {
-    border-radius: 0;
+  .app-shell.mobile-editor .list-pane {
+    display: none;
+  }
+
+  .app-shell.mobile-editor .editor-pane {
+    display: flex;
   }
 
   .paper {
