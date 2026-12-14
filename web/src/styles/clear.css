@@ -551,7 +551,6 @@ body {
 }
 
 .sheet {
-  position: relative;
   background: var(--acrylic-bg);
   backdrop-filter: blur(48px) saturate(160%);
   -webkit-backdrop-filter: blur(48px) saturate(160%);
