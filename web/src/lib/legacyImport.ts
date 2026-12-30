@@ -107,7 +107,7 @@ function readStore<T>(db: IDBDatabase, store: string): Promise<T[]> {
 
 export async function importLegacyIndexedDB(): Promise<{ imported: number; folders: number; skipped: number }> {
   const legacy = await openLegacyDb();
-  if (!legacy) throw new Error('没有找到旧应用的本地数据（需要在 zxkol77.com 同域打开）');
+  if (!legacy) throw new Error('没有找到旧应用的本地数据（需要在 zhixings.net 同域打开）');
   try {
     const folders = await readStore<LegacyFolderRow>(legacy, 'folders');
     const rows = await readStore<LegacyNoteRow>(legacy, 'rich_notes');

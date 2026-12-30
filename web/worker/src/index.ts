@@ -15,8 +15,8 @@ const COOKIE = 'sg_session';
 const SESSION_DAYS = 30;
 
 const ALLOWED_ORIGINS = new Set([
-  'https://zxkol77.com',
-  'https://www.zxkol77.com',
+  'https://zhixings.net',
+  'https://www.zhixings.net',
   'https://wanxian11.github.io',
   'http://127.0.0.1:4173',
   'http://127.0.0.1:5173',

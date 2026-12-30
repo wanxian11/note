@@ -152,7 +152,7 @@
        1) 在域名下打开过一次 → 写入标记；
        2) 此后即使从 github.io 的老书签进来，也一律输出域名链接；
        3) 从未在域名下打开过 → 仍用当前地址，避免分享出打不开的链接。 */
-  var CANON_HOST = 'zxkol77.com';
+  var CANON_HOST = 'zhixings.net';
   var CANON_BASE = 'https://' + CANON_HOST + '/note/coloros/';
 
   function canonSeen() {
