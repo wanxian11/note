@@ -3,7 +3,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { db } from '../lib/db';
 import { publishNote, shareUrl, unpublishNote } from '../lib/share';
-import { getGhToken, setGhToken } from '../lib/staticShare';
+import { getGhToken, looksLikeGhToken, setGhToken } from '../lib/staticShare';
 import type { Collection, Note, Share } from '../types';
 import { SharePanel } from './SharePanel';
 import { useToast } from './Toast';
@@ -27,6 +27,9 @@ export function PublishSheet({ open, onOpenChange, note, collections }: PublishS
 
   useEffect(() => {
     if (!open || !note) return;
+    // 每次打开都从本机存储重新读一次：旧标签页里可能还攥着已经换掉的旧 token，
+    // 若沿用旧 state，点「更新发布」时会把旧值写回 localStorage 覆盖新值
+    setToken(getGhToken());
     setPassword(note.password || '');
     setCollectionId(note.collectionId || '');
     setSummary(note.summary || '');
@@ -49,7 +52,12 @@ export function PublishSheet({ open, onOpenChange, note, collections }: PublishS
     setBusy(true);
     setError('');
     try {
-      if (token.trim() !== getGhToken()) setGhToken(token.trim());
+      const typed = token.trim();
+      if (typed && !looksLikeGhToken(typed)) {
+        setError('GitHub Token 格式不对（应以 ghp_ 或 github_pat_ 开头）；上面那串如果是作者密码，请换成 GitHub 令牌');
+        return;
+      }
+      if (typed !== getGhToken()) setGhToken(typed);
       const latest = (await db.notes.get(note.id)) || note;
       const result = await publishNote(latest, {
         password,

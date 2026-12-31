@@ -11,12 +11,19 @@ const TOKEN_KEY = 'sg.gh.token';
 const LEGACY_TOKEN_KEY = 'nf.gh.token';
 const BASE = import.meta.env.BASE_URL || '/';
 
+/* GitHub 令牌的常见前缀：ghp_/gho_/ghu_/ghs_/ghr_（经典）或 github_pat_（fine-grained）。
+   作者密码是不带前缀的 sg-…，以前被误贴进 Token 框后会把真令牌覆盖掉。 */
+const GH_TOKEN_SHAPE = /^(?:gh[pousr]|github_pat)_[A-Za-z0-9_]+$/;
+export function looksLikeGhToken(value: string): boolean {
+  return GH_TOKEN_SHAPE.test(value.trim());
+}
+
 export function getGhToken(): string {
   try {
     const current = localStorage.getItem(TOKEN_KEY);
-    if (current) return current;
+    if (current && looksLikeGhToken(current)) return current;
     const legacy = localStorage.getItem(LEGACY_TOKEN_KEY);
-    if (legacy) {
+    if (legacy && looksLikeGhToken(legacy)) {
       localStorage.setItem(TOKEN_KEY, legacy);
       return legacy;
     }
@@ -28,8 +35,10 @@ export function getGhToken(): string {
 
 export function setGhToken(value: string): void {
   try {
-    if (value.trim()) localStorage.setItem(TOKEN_KEY, value.trim());
-    else localStorage.removeItem(TOKEN_KEY);
+    const trimmed = value.trim();
+    if (trimmed && looksLikeGhToken(trimmed)) localStorage.setItem(TOKEN_KEY, trimmed);
+    else if (!trimmed) localStorage.removeItem(TOKEN_KEY);
+    // 非令牌形状（比如误贴的作者密码）不写入，避免把可用的令牌覆盖掉
   } catch {
     // ignore storage failures
   }
