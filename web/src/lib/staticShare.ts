@@ -36,9 +36,9 @@ export function getGhToken(): string {
 export function setGhToken(value: string): void {
   try {
     const trimmed = value.trim();
+    // 只接受真实令牌；空值/误贴的作者密码一律不写、也不删——空输入可能是旧标签页的过期状态，
+    // 删掉会把别处已经存好的有效令牌清空
     if (trimmed && looksLikeGhToken(trimmed)) localStorage.setItem(TOKEN_KEY, trimmed);
-    else if (!trimmed) localStorage.removeItem(TOKEN_KEY);
-    // 非令牌形状（比如误贴的作者密码）不写入，避免把可用的令牌覆盖掉
   } catch {
     // ignore storage failures
   }

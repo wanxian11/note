@@ -57,7 +57,13 @@ export function PublishSheet({ open, onOpenChange, note, collections }: PublishS
         setError('GitHub Token 格式不对（应以 ghp_ 或 github_pat_ 开头）；上面那串如果是作者密码，请换成 GitHub 令牌');
         return;
       }
-      if (typed !== getGhToken()) setGhToken(typed);
+      // 输入框为空时用本机已存的令牌兜底（标签页可能是令牌写入之前打开的）
+      const effective = typed || getGhToken();
+      if (typed && typed !== getGhToken()) setGhToken(typed);
+      if (!effective) {
+        setError('未设置 GitHub Token：请在上面的输入框粘贴 GitHub 令牌（ghp_… 或 github_pat_… 开头）');
+        return;
+      }
       const latest = (await db.notes.get(note.id)) || note;
       const result = await publishNote(latest, {
         password,
