@@ -21,8 +21,7 @@ import {
   Underline as UnderlineIcon,
   Undo2,
 } from 'lucide-react';
-import { api } from '../lib/api';
-import { compressImage, dataUrlToBlob, pickImageFile } from '../lib/images';
+import { pickImageFile } from '../lib/images';
 
 interface ToolButtonProps {
   label: string;
@@ -53,26 +52,17 @@ function Divider() {
   return <span className="tool-sep" aria-hidden="true" />;
 }
 
-export function Toolbar({ editor }: { editor: Editor | null }) {
+interface ToolbarProps {
+  editor: Editor | null;
+  onInsertImages: (files: File[]) => void;
+}
+
+export function Toolbar({ editor, onInsertImages }: ToolbarProps) {
   if (!editor) return null;
 
   const addImage = async () => {
     const file = await pickImageFile();
-    if (!file) return;
-    try {
-      const dataUrl = await compressImage(file);
-      let src = dataUrl;
-      if (api.remote) {
-        try {
-          src = (await api.uploadImage(dataUrlToBlob(dataUrl), file.name)).url;
-        } catch {
-          // keep the local data URL when the upload fails
-        }
-      }
-      editor.chain().focus().setImage({ src }).run();
-    } catch (error) {
-      window.alert((error as Error).message || '图片插入失败');
-    }
+    if (file) onInsertImages([file]);
   };
 
   const editLink = () => {

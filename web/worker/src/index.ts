@@ -400,6 +400,14 @@ app.get('/api/public/collections/:id', async (c) => {
   return c.json({ collection: mapCollection(collection), shares: shares.results.map(mapShare) });
 });
 
+// 浏览器压缩后仍可能带着原文件名，Pages 会按扩展名判断图片格式。
+const imageExtensions: Record<string, string> = {
+  'image/webp': 'webp',
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/gif': 'gif',
+};
+
 app.post('/api/images', async (c) => {
   const form = await c.req.formData().catch(() => null);
   const file = form?.get('file');
@@ -409,7 +417,8 @@ app.post('/api/images', async (c) => {
   if (!isImage && !isVideo) return c.json({ error: 'not an image or video' }, 400);
   const limit = isVideo ? 24 * 1024 * 1024 : 8 * 1024 * 1024;
   if (file.size > limit) return c.json({ error: isVideo ? 'video too large' : 'image too large' }, 413);
-  const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
+  const originalExt = (file.name.split('.').pop() || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const ext = imageExtensions[file.type] || originalExt || 'bin';
   const key = `${crypto.randomUUID()}.${ext}`;
   await c.env.IMAGES.put(key, await file.arrayBuffer(), { metadata: { contentType: file.type } });
   return c.json({ url: `${new URL(c.req.url).origin}/images/${key}` });
@@ -433,8 +442,7 @@ app.delete('/api/folders/:id', async (c) => {
 
 app.notFound((c) => c.json({ error: 'not found' }, 404));
 
-async function serveImage(request: Request, env: Bindings): Promise<Response> {
-  const key = new URL(request.url).pathname.replace(/^\/images\//, '');
+async function serveImage(request: Request, env: Bindings, key: string): Promise<Response> {
   if (!key || key.includes('..')) return new Response('not found', { status: 404 });
   const result = await env.IMAGES.getWithMetadata(key, 'arrayBuffer');
   const value = result.value as ArrayBuffer | null;
@@ -471,7 +479,9 @@ export default {
   async fetch(request: Request, env: Bindings, ctx: ExecutionContext): Promise<Response> {
     const path = new URL(request.url).pathname;
     if (path.startsWith('/api/')) return app.fetch(request, env, ctx);
-    if (path.startsWith('/images/')) return serveImage(request, env);
+    // 旧分享和 Pages 静态页使用同一份媒体文件名，云端阅读时直接从 KV 读取。
+    const media = path.match(/^\/(?:images|media|note\/media)\/(.*)$/);
+    if (media) return serveImage(request, env, media[1]);
     return env.ASSETS.fetch(request);
   },
 };

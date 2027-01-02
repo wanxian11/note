@@ -71,8 +71,9 @@ export async function syncAll(): Promise<void> {
   }
 }
 
-export async function pushNote(note: Note): Promise<void> {
-  if (!api.remote) return;
+const pendingNotes = new Map<string, Promise<void>>();
+
+async function pushNoteOrQueue(note: Note): Promise<void> {
   try {
     await api.pushSync({ notes: [note] });
   } catch {
@@ -83,6 +84,17 @@ export async function pushNote(note: Note): Promise<void> {
       payload: JSON.stringify(note),
       createdAt: Date.now(),
     });
+  }
+}
+
+export async function pushNote(note: Note): Promise<void> {
+  if (!api.remote) return;
+  const request = pushNoteOrQueue(note);
+  pendingNotes.set(note.id, request);
+  try {
+    await request;
+  } finally {
+    if (pendingNotes.get(note.id) === request) pendingNotes.delete(note.id);
   }
 }
 
@@ -116,9 +128,12 @@ export async function pushCollection(collection: Collection): Promise<void> {
   }
 }
 
-export async function flushOutbox(): Promise<void> {
+export async function flushOutbox(noteId?: string): Promise<void> {
   if (!api.remote) return;
-  const items = await db.outbox.toArray();
+  if (noteId) await pendingNotes.get(noteId);
+  const items = noteId
+    ? await db.outbox.where('entityId').equals(noteId).and((item) => item.entity === 'note').toArray()
+    : await db.outbox.toArray();
   if (!items.length) return;
   const payload: SyncPayload = { notes: [], folders: [], collections: [], shares: [] };
   for (const item of items) {

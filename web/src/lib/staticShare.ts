@@ -9,7 +9,8 @@ const GH_REPO = 'wanxian11/note';
 const GH_BRANCH = 'main';
 const TOKEN_KEY = 'sg.gh.token';
 const LEGACY_TOKEN_KEY = 'nf.gh.token';
-const BASE = import.meta.env.BASE_URL || '/';
+// 静态文件总是发到仓库的 Pages 子目录，作者也可能从 Worker 根路径发布。
+const BASE = '/' + GH_REPO.split('/')[1] + '/';
 
 /* GitHub 令牌的常见前缀：ghp_/gho_/ghu_/ghs_/ghr_（经典）或 github_pat_（fine-grained）。
    作者密码是不带前缀的 sg-…，以前被误贴进 Token 框后会把真令牌覆盖掉。 */

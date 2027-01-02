@@ -23,8 +23,10 @@ import css from 'highlight.js/lib/languages/css';
 import markdown from 'highlight.js/lib/languages/markdown';
 import { ArrowLeft, RotateCcw, Send, Trash2, X } from 'lucide-react';
 import type { Folder, Note } from '../types';
+import { useToast } from '../components/Toast';
 import { api, resolveAssetHtml } from '../lib/api';
 import { compressImage, dataUrlToBlob } from '../lib/images';
+import { NoteHeading } from './NoteHeading';
 import { ResizableImage } from './ResizableImage';
 import { VideoNode } from './VideoNode';
 import { Toolbar } from './Toolbar';
@@ -33,9 +35,10 @@ const lowlight = createLowlight({ javascript, typescript, bash, json, python, xm
 
 const extensions = [
   StarterKit.configure({
-    heading: { levels: [1, 2, 3] },
+    heading: false,
     codeBlock: false,
   }),
+  NoteHeading.configure({ levels: [1, 2, 3] }),
   Underline,
   Link.configure({
     openOnClick: false,
@@ -115,8 +118,10 @@ export function NoteEditor({
   onPurge,
   onPublish,
 }: NoteEditorProps) {
+  const toast = useToast();
   const [title, setTitle] = useState(note.title);
   const [charCount, setCharCount] = useState(note.text.length);
+  const [pendingImages, setPendingImages] = useState(0);
 
   const noteIdRef = useRef(note.id);
   const titleRef = useRef(note.title);
@@ -125,23 +130,35 @@ export function NoteEditor({
   const editorRef = useRef<Editor | null>(null);
 
   const pendingRef = useRef<{ id: string; title: string; html: string; text: string } | null>(null);
+  const savingRef = useRef<Promise<boolean> | null>(null);
   const timerRef = useRef<number | null>(null);
 
-  const flush = useCallback(async () => {
+  const flush = useCallback(() => {
     if (timerRef.current) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
     }
-    const pending = pendingRef.current;
-    pendingRef.current = null;
-    if (pending) {
-      await saveRef.current(pending.id, {
-        title: pending.title,
-        html: pending.html,
-        text: pending.text,
-      });
-    }
-  }, []);
+    // 发布和自动保存等待同一次写入。写入中又有编辑时，继续保存最新快照。
+    if (savingRef.current) return savingRef.current;
+    if (!pendingRef.current) return Promise.resolve(true);
+
+    const save = async () => {
+      while (pendingRef.current) {
+        const pending = pendingRef.current;
+        const { id, ...patch } = pending;
+        await saveRef.current(id, patch);
+        if (pendingRef.current === pending) pendingRef.current = null;
+      }
+      return true;
+    };
+    savingRef.current = save()
+      .catch(() => {
+        toast('笔记保存失败，请重试');
+        return false;
+      })
+      .finally(() => { savingRef.current = null; });
+    return savingRef.current;
+  }, [toast]);
 
   const schedule = useCallback(
     (html: string, text: string, titleValue: string) => {
@@ -154,6 +171,32 @@ export function NoteEditor({
     [flush],
   );
 
+  const insertImages = useCallback(async (files: File[]) => {
+    const current = editorRef.current;
+    if (!current || current.isDestroyed) return;
+    setPendingImages((count) => count + files.length);
+    try {
+      for (const file of files) {
+        const dataUrl = await compressImage(file);
+        let src = dataUrl;
+        if (api.remote) {
+          try {
+            const uploaded = await api.uploadImage(dataUrlToBlob(dataUrl), file.name);
+            src = uploaded.url || dataUrl;
+          } catch {
+            // 上传失败时保留内嵌图片，随正文一起保存。
+          }
+        }
+        if (current.isDestroyed) return;
+        current.chain().focus().setImage({ src }).run();
+      }
+    } catch (error) {
+      toast((error as Error).message || '图片插入失败');
+    } finally {
+      setPendingImages((count) => count - files.length);
+    }
+  }, [toast]);
+
   const editor = useEditor({
     extensions,
     content: '',
@@ -165,24 +208,11 @@ export function NoteEditor({
         'aria-multiline': 'true',
         'aria-label': '便签正文',
       },
-      handlePaste: (view, event) => {
+      handlePaste: (_view, event) => {
         const files = Array.from(event.clipboardData?.files || []).filter((file) => file.type.startsWith('image/'));
         if (!files.length) return false;
         event.preventDefault();
-        void (async () => {
-          for (const file of files) {
-            const dataUrl = await compressImage(file);
-            let src = dataUrl;
-            if (api.remote) {
-              try {
-                src = (await api.uploadImage(dataUrlToBlob(dataUrl), file.name)).url;
-              } catch {
-                // keep the local data URL when the upload fails
-              }
-            }
-            editorRef.current?.chain().focus().setImage({ src }).run();
-          }
-        })();
+        void insertImages(files);
         return true;
       },
     },
@@ -222,13 +252,11 @@ export function NoteEditor({
   };
 
   const handlePublish = async () => {
-    await flush();
-    onPublish();
+    if (await flush() && !editor?.isDestroyed) onPublish();
   };
 
   const handleTrash = async () => {
-    await flush();
-    onTrash(note.id);
+    if (await flush()) onTrash(note.id);
   };
 
   const folderOptions: { id: string; name: string; child: boolean }[] = [];
@@ -274,15 +302,16 @@ export function NoteEditor({
               <button type="button" className="btn ghost" onClick={handleTrash} title="移入回收站">
                 <Trash2 size={15} /> <span className="btn-label">移除</span>
               </button>
-              <button type="button" className="btn primary" onClick={handlePublish}>
-                <Send size={15} /> <span className="btn-label">{note.status === 'published' ? '更新发布' : '发布'}</span>
+              <button type="button" className="btn primary" disabled={pendingImages > 0} onClick={handlePublish}>
+                <Send size={15} />
+                <span className="btn-label">{pendingImages > 0 ? '插图中…' : note.status === 'published' ? '更新发布' : '发布'}</span>
               </button>
             </>
           )}
         </div>
       </header>
 
-      <Toolbar editor={editor} />
+      <Toolbar editor={editor} onInsertImages={insertImages} />
 
       <div className="editor-scroll">
         <div className="paper">

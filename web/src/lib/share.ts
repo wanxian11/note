@@ -2,6 +2,7 @@ import { db } from './db';
 import { decode, decodeEncrypted, encode, encodeEncrypted } from './codec';
 import { newShareId } from './id';
 import { updateNote } from './repo';
+import { flushOutbox } from './sync';
 import { api, ApiError } from './api';
 import {
   deleteStaticShare,
@@ -44,6 +45,8 @@ export interface PublishOptions {
 }
 
 export async function publishNote(note: Note, options: PublishOptions = {}): Promise<Share> {
+  // 发布会推进云端笔记的更新时间。先等正文同步完成，避免迟到的插图被当成旧版本丢弃。
+  await flushOutbox(note.id);
   const existing = note.shareId ? await db.shares.get(note.shareId) : undefined;
   const id = note.shareId || newShareId();
   const password = (options.password || '').trim();

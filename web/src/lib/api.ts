@@ -133,12 +133,6 @@ export const api = {
   uploadImage: async (file: Blob, filename: string): Promise<{ url: string }> => {
     const form = new FormData();
     form.append('file', file, filename);
-    const headers = new Headers();
-    const token = getToken();
-    if (token) headers.set('authorization', `Bearer ${token}`);
-    const response = await fetch(`${API_BASE}/images`, { method: 'POST', credentials: 'same-origin', headers, body: form });
-    const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-    if (!response.ok) throw new ApiError(response.status, String(data.error || `HTTP ${response.status}`));
-    return data as { url: string };
+    return request<{ url: string }>('/images', { method: 'POST', body: form }, 30_000);
   },
 };
